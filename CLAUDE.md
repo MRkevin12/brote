@@ -6,7 +6,7 @@ Inspirada en Vida RPG (`../agenda`): mismo tema visual y misma forma de actualiz
 
 - Publicada en: https://mrkevin12.github.io/brote/
 - Repo (público): https://github.com/MRkevin12/brote — rama `main`, cuenta MRkevin12.
-- Versión actual: **10** (`brote-v10`).
+- Versión actual: **11** (`brote-v11`).
 
 ## Reglas que no se rompen
 

@@ -494,7 +494,7 @@ function vistaAjustes() {
     <section class="tarjeta">
         <h3>Voz de Teo y de las lecciones</h3>
         ${listaVoces().length
-            ? `<label>Voces en español que tiene tu teléfono
+            ? `<label>Todas las voces que tiene tu teléfono (las de español van primero)
                 <select id="ajs-voz">
                     <option value="" ${!d.guiaVozNombre ? "selected" : ""}>Automática (prefiere masculina de México)</option>
                     ${listaVoces().map((v) => `<option value="${esc(v.name)}" ${d.guiaVozNombre === v.name ? "selected" : ""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}
@@ -502,7 +502,7 @@ function vistaAjustes() {
             </label>
             <button class="btn suave-btn" data-accion="voz-probar">🔊 Usar y probar</button>
             <p class="suave pequeno">Solo aparecen las voces que ya están en tu teléfono. Brote no descarga nada.</p>`
-            : `<p class="suave">Tu navegador todavía no muestra voces en español. En algunos teléfonos hay que descargarlas en los ajustes de voz del sistema y luego tocar «Buscar voces».</p>`}
+            : `<p class="suave">Tu navegador todavía no muestra ninguna voz. En algunos teléfonos cargan tarde, o hay que descargarlas en los ajustes de voz del sistema; luego toca «Buscar voces».</p>`}
         <button class="btn suave-btn" data-accion="voz-buscar">Buscar voces</button>
     </section>
 
@@ -645,7 +645,7 @@ registrarAcciones({
     "voz-buscar": () => {
         recargarVoces();
         render();
-        aviso(listaVoces().length ? `Encontré ${listaVoces().length} voces en español` : "Todavía no hay voces en español en este teléfono");
+        aviso(listaVoces().length ? `Encontré ${listaVoces().length} voces` : "Todavía no hay voces en este teléfono");
     },
     "guardar-ajustes": () => {
         const d = datos();

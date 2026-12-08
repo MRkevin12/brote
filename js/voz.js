@@ -8,8 +8,11 @@ import { datos } from "./datos.js";
 export const hayVoz = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
 let voces = [];
+const esEspanol = (v) => /^es/i.test(v.lang);
 function cargarVoces() {
-    voces = (window.speechSynthesis.getVoices() || []).filter((v) => /^es/i.test(v.lang));
+    // Todas las voces del teléfono, las de español primero (luego por idioma y nombre).
+    voces = [...(window.speechSynthesis.getVoices() || [])].sort((a, b) =>
+        (esEspanol(b) - esEspanol(a)) || a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
 }
 if (hayVoz()) {
     cargarVoces();
@@ -17,7 +20,8 @@ if (hayVoz()) {
     window.speechSynthesis.addEventListener?.("voiceschanged", cargarVoces);
 }
 
-export const listaVoces = () => voces;
+export const listaVoces = () => voces;                       // todas
+export const listaVocesEs = () => voces.filter(esEspanol);   // solo español
 
 // Vuelve a leer las voces del teléfono (algunos teléfonos las cargan tarde o tras instalar una nueva).
 export function recargarVoces() {
@@ -40,7 +44,8 @@ export function elegirVoz() {
         (latino(v) ? 4 : /es-ES/i.test(v.lang) ? 1 : 0) +
         (MASCULINAS.test(v.name) ? 5 : 0) +
         (/natural|neural|online|google/i.test(v.name) ? 1 : 0);
-    return [...voces].sort((a, b) => puntos(b) - puntos(a))[0] || null;
+    // La automática siempre es en español; si el teléfono no tiene ninguna, se usa la de por defecto.
+    return listaVocesEs().sort((a, b) => puntos(b) - puntos(a))[0] || null;
 }
 
 // Frases cortas: algunos navegadores cortan las muy largas a mitad.

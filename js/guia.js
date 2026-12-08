@@ -13,7 +13,7 @@
 import { datos, guardar, cuidar, hoy } from "./datos.js";
 import { abrirCompleta, cerrarCompleta, aviso } from "./ui.js";
 import { diasSinCuidar, etapa, nombreEtapa } from "./jardin.js";
-import { hayVoz, vozActiva, elegirVoz, partir, hablarFrase, listaVoces, hablando, callar } from "./voz.js";
+import { hayVoz, vozActiva, elegirVoz, partir, hablarFrase, listaVocesEs, hablando, callar } from "./voz.js";
 import { favorita, nombreHerramienta } from "./sos.js";
 
 // ---------- Mensajes de ánimo ----------
@@ -406,9 +406,9 @@ export function abrirGuia(acc, nodoInicial = "inicio") {
             pintarVoz();
         });
         caja.querySelector("#g-cambiar").addEventListener("click", async () => {
-            const voces = listaVoces();
+            const voces = listaVocesEs();
             if (!voces.length) {
-                aviso("Este dispositivo no tiene voces en español");
+                aviso("No hay voces en español. Puedes elegir otra en Ajustes");
                 return;
             }
             const actual = elegirVoz();
