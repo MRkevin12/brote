@@ -20,13 +20,21 @@ if (hayVoz()) {
 export const listaVoces = () => voces;
 export const vozActiva = () => hayVoz() && datos().guiaHabla !== false;
 
-// Prefiere español latino y voces "naturales"; la persona puede cambiarla.
+// Nombres de voces masculinas en español latino que traen los teléfonos y computadoras
+// (Windows: Raul/Jorge; iPhone: Juan; Android/Google suele usar "es-us" con nombres propios).
+// El navegador no dice el sexo de una voz: esto es una pista por nombre.
+const MASCULINAS = /\b(raul|raúl|jorge|juan|diego|carlos|pablo|andr[eé]s|miguel|jos[eé]|male)\b/i;
+
+// Prefiere voz masculina de español de México (o latino), luego cualquier masculina,
+// luego las «naturales». Si la persona eligió una con «Cambiar voz», esa gana siempre.
 export function elegirVoz() {
     const guardada = voces.find((v) => v.name === datos().guiaVozNombre);
     if (guardada) return guardada;
+    const latino = (v) => /es-(MX|US|419|AR|CO|CL|PE)/i.test(v.lang);
     const puntos = (v) =>
-        (/es-(MX|US|419|AR|CO|CL|PE)/i.test(v.lang) ? 3 : /es-ES/i.test(v.lang) ? 2 : 1) +
-        (/natural|neural|online|google|paulina|m[oó]nica|sabina|helena/i.test(v.name) ? 2 : 0);
+        (latino(v) ? 4 : /es-ES/i.test(v.lang) ? 1 : 0) +
+        (MASCULINAS.test(v.name) ? 5 : 0) +
+        (/natural|neural|online|google/i.test(v.name) ? 1 : 0);
     return [...voces].sort((a, b) => puntos(b) - puntos(a))[0] || null;
 }
 
