@@ -28,8 +28,9 @@
     --oro: #fbbf24;
     --verde: #34d399;
     --rojo: #fb7185;
-    --radio: 6px;
-    --esquina: 4px;
+    --radio: 14px;
+    --esquina: 10px;
+    --suave: cubic-bezier(0.22, 1, 0.36, 1);
     --letra-titulo: "DotGothic16", system-ui, sans-serif;
 }
 
@@ -66,6 +67,56 @@ body::before {
 }
 @keyframes cielo { from { opacity: 0.25; } to { opacity: 0.55; } }
 
+/* Aurora: manchas de luz violeta, cian y verde que se mueven muy despacio. */
+body::after {
+    content: ""; position: fixed; inset: -25%; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(28% 22% at 25% 20%, rgba(139, 92, 246, 0.22), transparent 70%),
+        radial-gradient(30% 24% at 80% 35%, rgba(34, 211, 238, 0.12), transparent 70%),
+        radial-gradient(26% 20% at 45% 80%, rgba(52, 211, 153, 0.1), transparent 70%);
+    animation: aurora 38s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(4%, -3%) rotate(6deg); }
+    100% { transform: translate(-4%, 3%) rotate(-4deg); }
+}
+
+/* ===== Pantalla de entrada ===== */
+.inicio {
+    position: fixed; inset: 0; z-index: 100;
+    display: grid; place-content: center; justify-items: center; gap: 6px;
+    background: radial-gradient(circle at 50% 42%, #1d1545, var(--fondo) 70%);
+    transition: opacity 0.9s var(--suave), transform 0.9s var(--suave);
+}
+.inicio.fuera { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.inicio-luz {
+    position: absolute; left: 50%; top: 42%; width: 240px; height: 240px; margin: -120px 0 0 -120px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(52, 211, 153, 0.28), rgba(139, 92, 246, 0.12) 45%, transparent 70%);
+    animation: respiraLuz 3.6s ease-in-out infinite;
+}
+@keyframes respiraLuz { 0%, 100% { transform: scale(0.85); opacity: 0.7; } 50% { transform: scale(1.1); opacity: 1; } }
+.inicio-brote { position: relative; width: 96px; height: 96px; filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.5)); }
+.inicio-brote .trazo { stroke-dasharray: 40; stroke-dashoffset: 40; animation: crecer 1s var(--suave) 0.15s forwards; }
+.inicio-brote .hojita-izq, .inicio-brote .hojita-der { transform-box: fill-box; transform: scale(0); animation: brotar 0.8s var(--suave) forwards; }
+.inicio-brote .hojita-izq { transform-origin: 100% 100%; animation-delay: 0.7s; }
+.inicio-brote .hojita-der { transform-origin: 0% 100%; animation-delay: 0.9s; }
+@keyframes crecer { to { stroke-dashoffset: 0; } }
+@keyframes brotar { to { transform: scale(1); } }
+.inicio-nombre {
+    position: relative; margin: 6px 0 0; font-family: var(--letra-titulo); font-size: 1.9rem; letter-spacing: 0.08em;
+    opacity: 0; animation: aparecer 1s var(--suave) 0.5s forwards;
+}
+.inicio-saludo { position: relative; margin: 0; color: var(--texto-suave); opacity: 0; animation: aparecer 1s var(--suave) 0.9s forwards; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Al cambiar de pestaña, el contenido entra suave y escalonado. */
+.app.entrando > * { animation: aparecer 0.6s var(--suave) both; }
+.app.entrando > *:nth-child(2) { animation-delay: 0.06s; }
+.app.entrando > *:nth-child(3) { animation-delay: 0.12s; }
+.app.entrando > *:nth-child(4) { animation-delay: 0.18s; }
+.app.entrando > *:nth-child(n + 5) { animation-delay: 0.24s; }
+
 .app { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 14px 110px; }
 
 h1, h2, h3 { font-family: var(--letra-titulo); font-weight: 400; letter-spacing: 0.02em; text-shadow: 0 2px 0 var(--tinta); }
@@ -88,8 +139,8 @@ h3 { font-size: 1.05rem; margin: 0 0 10px; }
     color: inherit;
     border: 1px solid var(--borde);
     border-radius: var(--radio);
-    background: linear-gradient(180deg, var(--panel-claro), var(--panel));
-    box-shadow: 0 0 0 2px var(--tinta), inset 0 2px 0 rgba(255, 255, 255, 0.05), 0 6px 0 rgba(0, 0, 0, 0.35);
+    background: linear-gradient(180deg, rgba(28, 21, 54, 0.94), rgba(21, 16, 42, 0.96));
+    box-shadow: 0 0 0 1px rgba(6, 4, 13, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 14px 34px -14px rgba(0, 0, 0, 0.75);
 }
 button.tarjeta { cursor: pointer; }
 .opcion:active { transform: scale(0.99); }
@@ -192,6 +243,34 @@ label.fila input { width: auto; margin: 0; }
     80% { opacity: 1; transform: translate(-6px, -4px); }
 }
 .flor { filter: drop-shadow(0 0 4px rgba(249, 168, 212, 0.5)); }
+
+/* El cielo del jardín sigue la hora real. */
+.jardin.cielo-amanecer {
+    background:
+        radial-gradient(ellipse at 15% 60%, rgba(253, 186, 116, 0.28), transparent 60%),
+        linear-gradient(180deg, #2b2257 0%, #6b3f6e 50%, var(--panel) 100%);
+}
+.jardin.cielo-dia {
+    background:
+        radial-gradient(ellipse at 18% 15%, rgba(254, 240, 138, 0.22), transparent 55%),
+        linear-gradient(180deg, #1f3f78 0%, #2d5c8f 50%, var(--panel) 100%);
+}
+.jardin.cielo-atardecer {
+    background:
+        radial-gradient(ellipse at 85% 62%, rgba(251, 113, 133, 0.3), transparent 60%),
+        linear-gradient(180deg, #2a1a4f 0%, #7a3b5e 52%, var(--panel) 100%);
+}
+.sol-halo { animation: aura 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.nube-svg { animation: nubeSvg 30s ease-in-out infinite alternate; }
+.nube-svg.n2 { animation-duration: 40s; animation-direction: alternate-reverse; }
+@keyframes nubeSvg { to { transform: translateX(14px); } }
+.polen { animation: polen 6s ease-in-out infinite; }
+@keyframes polen {
+    0%, 100% { opacity: 0; transform: translate(0, 0); }
+    40% { opacity: 0.9; transform: translate(6px, -12px); }
+    70% { opacity: 0.5; transform: translate(-4px, -20px); }
+}
+.luna-svg { filter: drop-shadow(0 0 6px rgba(254, 243, 199, 0.6)); }
 .zzz { animation: flota 2.4s ease-in-out infinite; }
 .zzz.z2 { animation-delay: 1.2s; }
 @keyframes flota {
@@ -484,26 +563,170 @@ label.fila input { width: auto; margin: 0; }
 
 /* ===== Sonidos de calma ===== */
 .escena {
-    position: relative; height: 40vh; margin: 14px 0; overflow: hidden;
+    position: relative; height: 32vh; min-height: 200px; margin: 12px 0; overflow: hidden;
     border: 1px solid var(--borde); border-radius: var(--radio);
     background: linear-gradient(180deg, #1a1240, #07050f);
-    box-shadow: 0 0 0 2px var(--tinta);
+    box-shadow: 0 0 0 2px var(--tinta), inset 0 0 40px rgba(0, 0, 0, 0.5);
 }
-.esc-vacia { display: grid; place-items: center; height: 100%; }
-.esc-lluvia i {
-    position: absolute; top: -20px; width: 2px; height: 18px; border-radius: 2px;
-    background: linear-gradient(180deg, transparent, #a5f3fc);
+.esc { position: absolute; inset: 0; animation: escenaEntra 0.9s ease; }
+@keyframes escenaEntra { from { opacity: 0; } }
+.esc-vacia { display: grid; place-items: center; }
+.esc-pasto { position: absolute; left: -2%; bottom: -2px; width: 104%; height: 22%; }
+.esc-pasto.mece { transform-origin: bottom; animation: mecePasto 3.5s ease-in-out infinite; }
+.esc-pasto.mece.lento { animation-duration: 5s; animation-delay: -1s; }
+@keyframes mecePasto { 0%, 100% { transform: skewX(-4deg); } 50% { transform: skewX(6deg); } }
+
+/* Lluvia y tormenta */
+.esc-lluvia { background: linear-gradient(180deg, #221a4a, #0d0a1f 70%); }
+.esc-tormenta { background: linear-gradient(180deg, #14122a, #07060f 70%); }
+.gotas i {
+    position: absolute; top: -24px; width: 1.5px; height: 20px; border-radius: 2px;
+    background: linear-gradient(180deg, transparent, rgba(165, 243, 252, 0.9));
     animation: llueve linear infinite;
 }
-@keyframes llueve { to { transform: translateY(44vh); } }
-.esc-mar .luna {
-    position: absolute; top: 16%; right: 18%; width: 46px; height: 46px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fefce8, #fde68a);
-    box-shadow: 0 0 30px rgba(253, 230, 138, 0.6);
+@keyframes llueve { to { transform: translateY(46vh); } }
+.gotas { position: absolute; inset: 0; }
+.gotas.inclinadas { inset: 0 -15% 0 5%; transform: skewX(-14deg); }
+.nube {
+    position: absolute; height: 34%; border-radius: 50%; filter: blur(14px);
+    animation: nube 40s linear infinite alternate;
 }
+@keyframes nube { to { transform: translateX(18%); } }
+.relampago { position: absolute; inset: 0; z-index: 2; background: #e0e7ff; opacity: 0; pointer-events: none; }
+.relampago.flash { animation: flash 0.9s ease-out; }
+@keyframes flash { 0% { opacity: 0.75; } 8% { opacity: 0.1; } 14% { opacity: 0.55; } 100% { opacity: 0; } }
+
+/* Mar */
+.esc-mar { background: linear-gradient(180deg, #120c34, #2a1f5c 55%, #0b0816); }
+.esc-mar .luna {
+    position: absolute; top: 14%; right: 18%; width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fefce8, #fde68a);
+    box-shadow: 0 0 30px rgba(253, 230, 138, 0.6), 0 0 80px rgba(253, 230, 138, 0.2);
+}
+.esc-mar .reflejo {
+    position: absolute; right: calc(18% + 12px); bottom: 6%; width: 20px; height: 40%;
+    background: linear-gradient(180deg, rgba(253, 230, 138, 0.35), transparent);
+    filter: blur(4px); animation: reflejo 3s ease-in-out infinite;
+}
+@keyframes reflejo { 50% { opacity: 0.5; transform: scaleX(1.6); } }
 .ola { position: absolute; left: 0; bottom: 0; width: 200%; animation: ola linear infinite; }
 @keyframes ola { to { transform: translateX(-50%); } }
-.esc-orbe { display: grid; place-items: center; height: 100%; }
+
+/* Viento */
+.esc-viento { background: linear-gradient(180deg, #24305e, #3a4a7a 55%, #1a2340); }
+.rafaga {
+    position: absolute; left: -50%; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.55), transparent);
+    animation: rafaga linear infinite;
+}
+@keyframes rafaga { to { transform: translateX(330%); } }
+.hojita {
+    position: absolute; left: -10%; width: 12px; height: 7px; border-radius: 0 100% 0 100%;
+    background: linear-gradient(135deg, #86efac, #15803d);
+    animation: hojita linear infinite;
+}
+@keyframes hojita {
+    0% { transform: translate(0, 0) rotate(0); }
+    50% { transform: translate(60vw, -20px) rotate(360deg); }
+    100% { transform: translate(120vw, 10px) rotate(720deg); }
+}
+
+/* Chimenea */
+.esc-fuego { background: radial-gradient(ellipse at 50% 100%, #3b1606, #120608 60%, #07040a); }
+.fuego-brillo {
+    position: absolute; left: 50%; bottom: -30%; width: 120%; height: 90%; transform: translateX(-50%);
+    background: radial-gradient(ellipse at 50% 70%, rgba(251, 146, 60, 0.45), transparent 60%);
+    animation: brillo 1.6s ease-in-out infinite alternate;
+}
+@keyframes brillo { to { opacity: 0.7; transform: translateX(-50%) scale(1.05); } }
+.fogata { position: absolute; left: 50%; bottom: 10%; width: 120px; height: 120px; transform: translateX(-50%); }
+.llama {
+    position: absolute; bottom: 14px; left: 50%; width: 46px; height: 90px; margin-left: -23px;
+    border-radius: 50% 50% 20% 20% / 70% 70% 30% 30%;
+    background: radial-gradient(ellipse at 50% 85%, #fff7cc 0%, #fde047 18%, #fb923c 45%, rgba(239, 68, 68, 0.8) 70%, transparent 78%);
+    transform-origin: 50% 100%; filter: blur(1.5px); mix-blend-mode: screen;
+    animation: llama 0.9s ease-in-out infinite alternate;
+}
+.llama.l2 { width: 34px; height: 70px; margin-left: -40px; animation-duration: 0.7s; animation-delay: -0.3s; }
+.llama.l3 { width: 34px; height: 66px; margin-left: 6px; animation-duration: 0.8s; animation-delay: -0.5s; }
+.llama.l4 { width: 22px; height: 48px; margin-left: -52px; animation-duration: 0.6s; }
+.llama.l5 { width: 22px; height: 44px; margin-left: 28px; animation-duration: 0.75s; animation-delay: -0.2s; }
+@keyframes llama {
+    0% { transform: scale(1, 1) skewX(0); }
+    50% { transform: scale(0.92, 1.08) skewX(3deg); }
+    100% { transform: scale(1.04, 0.94) skewX(-3deg); }
+}
+.lena {
+    position: absolute; bottom: 4px; left: 50%; width: 110px; height: 16px; margin-left: -55px;
+    border-radius: 8px; background: linear-gradient(180deg, #6b3a1e, #2b1408);
+    transform: rotate(12deg); box-shadow: inset 0 -3px 6px rgba(251, 146, 60, 0.4);
+}
+.lena.l2 { transform: rotate(-12deg); }
+.chispa {
+    position: absolute; bottom: 22%; width: 3px; height: 3px; border-radius: 50%;
+    background: #fdba74; box-shadow: 0 0 6px #fb923c;
+    animation: chispa ease-out infinite;
+}
+@keyframes chispa {
+    0% { opacity: 0; transform: translate(0, 0); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--deriva), -26vh); }
+}
+
+/* Bosque */
+.esc-bosque { background: linear-gradient(180deg, #2b5876 0%, #4e8d7c 55%, #1f3b33); }
+.rayos i {
+    position: absolute; top: -20%; width: 18%; height: 140%;
+    background: linear-gradient(180deg, rgba(254, 249, 195, 0.35), transparent 80%);
+    transform: rotate(18deg); filter: blur(6px);
+    animation: rayo 6s ease-in-out infinite alternate;
+}
+.rayos i:nth-child(1) { left: 20%; }
+.rayos i:nth-child(2) { left: 45%; animation-delay: -2s; width: 10%; }
+.rayos i:nth-child(3) { left: 66%; animation-delay: -4s; }
+@keyframes rayo { from { opacity: 0.35; } to { opacity: 0.9; } }
+.esc-arboles { position: absolute; left: -2%; bottom: 0; width: 104%; }
+.esc-arboles.lejos { height: 62%; opacity: 0.8; }
+.esc-arboles.cerca { height: 78%; }
+.ave { position: absolute; top: 22%; left: -10%; width: 22px; animation: vuela 14s linear infinite; }
+.ave.a2 { top: 30%; width: 16px; animation-duration: 18s; animation-delay: -7s; }
+@keyframes vuela { to { transform: translate(130vw, -30px); } }
+
+/* Noche con grillos */
+.esc-grillos { background: linear-gradient(180deg, #070b1f, #10183a 60%, #0a1a14); }
+.esc-estrella {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff;
+    animation: titila 3.5s ease-in-out infinite;
+}
+.luna-creciente {
+    position: absolute; top: 12%; left: 16%; width: 38px; height: 38px; border-radius: 50%;
+    box-shadow: 9px 6px 0 0 #fef3c7; filter: drop-shadow(0 0 10px rgba(254, 243, 199, 0.6));
+}
+.esc-luciernaga {
+    position: absolute; width: 4px; height: 4px; border-radius: 50%;
+    background: #fde68a; box-shadow: 0 0 8px 2px rgba(253, 230, 138, 0.8);
+    animation: luciernagaEsc ease-in-out infinite;
+}
+@keyframes luciernagaEsc {
+    0%, 100% { opacity: 0; transform: translate(0, 0); }
+    30% { opacity: 1; transform: translate(14px, -10px); }
+    60% { opacity: 0.3; transform: translate(-8px, -22px); }
+    80% { opacity: 1; transform: translate(6px, -6px); }
+}
+
+/* Cuenco */
+.esc-cuenco { background: radial-gradient(ellipse at 50% 80%, #3a2a10, #140e22 65%, #07050f); }
+.cuenco-svg { position: absolute; left: 50%; bottom: 8%; width: 170px; transform: translateX(-50%); filter: drop-shadow(0 0 18px rgba(245, 196, 107, 0.35)); }
+.ondas { position: absolute; left: 50%; bottom: 28%; width: 0; height: 0; }
+.onda {
+    position: absolute; left: -40px; top: -20px; width: 80px; height: 40px; border-radius: 50%;
+    border: 2px solid rgba(245, 196, 107, 0.6);
+    animation: onda 6s ease-out forwards;
+}
+@keyframes onda { from { transform: scale(1); opacity: 0.9; } to { transform: scale(5); opacity: 0; } }
+
+/* Ruido suave */
+.esc-orbe { display: grid; place-items: center; }
 .orbe {
     width: 130px; height: 130px; border-radius: 50%;
     background: radial-gradient(circle at 40% 35%, #fde68a, #f59e0b 40%, #7c2d12 85%);
@@ -511,6 +734,39 @@ label.fila input { width: auto; margin: 0; }
     animation: orbe 8s ease-in-out infinite;
 }
 @keyframes orbe { 0%, 100% { transform: scale(0.8); opacity: 0.75; } 50% { transform: scale(1.1); opacity: 1; } }
+
+/* Botones de sonidos y mezcla */
+.am-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.am-btn {
+    display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: 8px 4px;
+    font: inherit; font-size: 0.82rem; color: var(--texto); cursor: pointer;
+    border: 1px solid var(--borde); border-radius: var(--radio); background: var(--hundido);
+    transition: background 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.12s;
+}
+.am-btn span { font-size: 1.4rem; }
+.am-btn:active { transform: scale(0.95); }
+.am-btn.sel {
+    border-color: var(--cian); background: rgba(34, 211, 238, 0.14);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+}
+.am-mezcla { display: grid; gap: 6px; margin: 10px 0 4px; }
+.am-canal {
+    display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; margin: 0;
+    padding: 6px 12px; text-align: left; font-size: 0.9rem;
+    background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.3); border-radius: var(--radio);
+}
+.am-canal input[type="range"] { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; accent-color: var(--cian); min-height: 32px; }
+.am-etiqueta { margin: 12px 0 0; text-align: left; }
+.am-noche {
+    position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 10px;
+    background: #000; color: rgba(174, 168, 210, 0.45); text-align: center; cursor: pointer;
+    animation: escenaEntra 1.2s ease;
+}
+.am-noche p { margin: 0; font-family: var(--letra-titulo); font-size: 1.05rem; }
+.am-noche-luna {
+    width: 34px; height: 34px; border-radius: 50%; box-shadow: 7px 5px 0 0 rgba(254, 243, 199, 0.35);
+    animation: orbe 8s ease-in-out infinite;
+}
 
 /* ===== Cajón, vaciar, frases, sacudir, mandala, elegir ===== */
 .cajon-tit { margin: 22px 0 4px; font-size: 1rem; }
@@ -557,7 +813,8 @@ label.fila input { width: auto; margin: 0; }
 
 /* Menos movimiento si el teléfono lo pide (Accesibilidad → Reducir movimiento). */
 @media (prefers-reduced-motion: reduce) {
-    body::before, .mecer, .aura, .titila, .luciernaga, .anillo, .orbe, .tensa-bola.tensa, .sacu-fig { animation: none; }
+    body::before, body::after, .mecer, .aura, .titila, .luciernaga, .polen, .sol-halo, .nube-svg, .anillo, .orbe,
+    .tensa-bola.tensa, .sacu-fig, .inicio-luz, .app.entrando > *, .nube, .esc-pasto.mece, .llama, .rayos i { animation: none; }
 }
 
 /* ===== Aviso ===== */

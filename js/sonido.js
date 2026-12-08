@@ -8,7 +8,7 @@ import { datos } from "./datos.js";
 
 let ctx = null;
 
-function audio() {
+export function audio() {
     // El navegador solo deja crear el audio después de que tocas la pantalla.
     if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -79,21 +79,42 @@ export function vibrar(ms = 15) {
 
 // ---------- Ruido ----------
 // Un "buffer" con valores al azar. El blanco suena a "shhh" (lluvia);
-// el marrón (cada valor sigue al anterior) suena grave, como el mar de lejos.
+// el marrón (cada valor sigue al anterior) suena grave, como el mar de lejos;
+// el rosa queda en medio (hojas, viento, cascada).
+// 6 segundos y en estéreo (un ruido distinto por oído): así el bucle no se nota.
 const buffers = {};
-function bufferRuido(a, tipo) {
+export function bufferRuido(a, tipo) {
     if (buffers[tipo]) return buffers[tipo];
-    const largo = a.sampleRate * 4;
-    const buf = a.createBuffer(1, largo, a.sampleRate);
-    const d = buf.getChannelData(0);
-    let ultimo = 0;
-    for (let i = 0; i < largo; i++) {
-        const b = Math.random() * 2 - 1;
-        if (tipo === "marron") {
-            ultimo = (ultimo + 0.02 * b) / 1.02;
-            d[i] = ultimo * 3.5;
-        } else {
-            d[i] = b;
+    const largo = a.sampleRate * 6;
+    const buf = a.createBuffer(2, largo, a.sampleRate);
+    for (let canal = 0; canal < 2; canal++) {
+        const d = buf.getChannelData(canal);
+        let ultimo = 0;
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < largo; i++) {
+            const b = Math.random() * 2 - 1;
+            if (tipo === "marron") {
+                ultimo = (ultimo + 0.02 * b) / 1.02;
+                d[i] = ultimo * 3.5;
+            } else if (tipo === "rosa") {
+                // Filtro de Paul Kellet: aproxima el ruido rosa.
+                b0 = 0.99886 * b0 + b * 0.0555179;
+                b1 = 0.99332 * b1 + b * 0.0750759;
+                b2 = 0.969 * b2 + b * 0.153852;
+                b3 = 0.8665 * b3 + b * 0.3104856;
+                b4 = 0.55 * b4 + b * 0.5329522;
+                b5 = -0.7616 * b5 - b * 0.016898;
+                d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + b * 0.5362) * 0.11;
+                b6 = b * 0.115926;
+            } else {
+                d[i] = b;
+            }
+        }
+        // Funde el final con el principio para que el bucle no haga "clic".
+        const fundido = Math.floor(a.sampleRate * 0.05);
+        for (let i = 0; i < fundido; i++) {
+            const t = i / fundido;
+            d[largo - fundido + i] = d[largo - fundido + i] * (1 - t) + d[i] * t;
         }
     }
     buffers[tipo] = buf;
@@ -160,70 +181,4 @@ export function lado(izquierda) {
     nodo.connect(a.destination);
     osc.start(t);
     osc.stop(t + 0.4);
-}
-
-// Sonido de fondo continuo: "lluvia", "mar" o "marron".
-// Suena aunque los sonidos suaves estén apagados (lo eliges tú a propósito).
-// Devuelve una función para apagarlo despacio.
-export function ambiente(tipo) {
-    const a = audio();
-    if (!a) return () => {};
-    const t = a.currentTime;
-    const salida = a.createGain();
-    salida.gain.setValueAtTime(0, t);
-    salida.gain.linearRampToValueAtTime(1, t + 2);
-    salida.connect(a.destination);
-
-    const fuentes = [];
-    const src = a.createBufferSource();
-    src.buffer = bufferRuido(a, tipo === "lluvia" ? "blanco" : "marron");
-    src.loop = true;
-    const f = a.createBiquadFilter();
-    const g = a.createGain();
-
-    if (tipo === "lluvia") {
-        f.type = "bandpass";
-        f.frequency.value = 1400;
-        f.Q.value = 0.35;
-        g.gain.value = 0.22;
-    } else if (tipo === "mar") {
-        // Una onda muy lenta (LFO) sube y baja el volumen y el brillo: las olas.
-        f.type = "lowpass";
-        f.frequency.value = 650;
-        g.gain.value = 0.35;
-        const lfo = a.createOscillator();
-        lfo.frequency.value = 0.09;
-        const prof = a.createGain();
-        prof.gain.value = 0.3;
-        lfo.connect(prof).connect(g.gain);
-        const profF = a.createGain();
-        profF.gain.value = 350;
-        lfo.connect(profF).connect(f.frequency);
-        lfo.start();
-        fuentes.push(lfo);
-    } else {
-        f.type = "lowpass";
-        f.frequency.value = 480;
-        g.gain.value = 0.45;
-    }
-    src.connect(f).connect(g).connect(salida);
-    src.start();
-    fuentes.push(src);
-
-    // En la lluvia, gotitas sueltas de vez en cuando.
-    let gotas = null;
-    if (tipo === "lluvia") {
-        gotas = setInterval(() => {
-            if (Math.random() < 0.6) ruidoCorto(0.03, 2500 + Math.random() * 3500, 0.08, "bandpass", 4, salida);
-        }, 140);
-    }
-
-    return () => {
-        clearInterval(gotas);
-        const ahora = a.currentTime;
-        salida.gain.cancelScheduledValues(ahora);
-        salida.gain.setValueAtTime(salida.gain.value, ahora);
-        salida.gain.linearRampToValueAtTime(0, ahora + 0.8);
-        setTimeout(() => fuentes.forEach((s) => { try { s.stop(); } catch (e) { /* ya parado */ } }), 900);
-    };
 }

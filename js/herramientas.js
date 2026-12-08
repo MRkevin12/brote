@@ -6,7 +6,7 @@
 //   - luz():       dibujar con luz en espejo; todo se desvanece solo.
 //   - tensa():     relajación muscular progresiva (tensar y soltar).
 //   - mariposa():  abrazo de mariposa (golpecitos alternados izquierda/derecha).
-//   - sonidos():   lluvia, mar o ruido marrón.
+//   (los sonidos de calma están en ambientes.js)
 //
 // Todas terminan dándole agua a la planta con cuidar("calma").
 
@@ -548,79 +548,5 @@ export function mariposa(acc) {
         cuidar("calma");
         sonido.campana();
         botonListo(caja, "#mp-listo");
-    }, 1000);
-}
-
-// ---------- Sonidos de calma ----------
-const AMBIENTES = [
-    ["lluvia", "🌧️ Lluvia"],
-    ["mar", "🌊 Mar"],
-    ["marron", "🌫️ Ruido suave"],
-];
-
-function escena(tipo) {
-    if (tipo === "lluvia") {
-        let gotas = "";
-        for (let i = 0; i < 46; i++) {
-            gotas += `<i style="left:${azar(0, 100).toFixed(1)}%;animation-delay:-${azar(0, 1).toFixed(2)}s;animation-duration:${azar(0.6, 1.1).toFixed(2)}s;opacity:${azar(0.3, 0.8).toFixed(2)}"></i>`;
-        }
-        return `<div class="esc-lluvia">${gotas}</div>`;
-    }
-    if (tipo === "mar") {
-        // Cada capa llega hasta abajo; la de atrás es más alta y más lenta.
-        const ola = (color, dur, alto) => `<svg class="ola" style="animation-duration:${dur}s;height:${alto}%" viewBox="0 0 800 100" preserveAspectRatio="none">
-            <path d="M0 12 Q 100 -4 200 12 T 400 12 T 600 12 T 800 12 V100 H0 Z" fill="${color}"/></svg>`;
-        return `<div class="esc-mar"><div class="luna"></div>${ola("rgba(34,211,238,.25)", 11, 62)}${ola("rgba(139,92,246,.4)", 8, 46)}${ola("rgba(59,130,246,.6)", 6, 30)}</div>`;
-    }
-    if (tipo === "marron") return `<div class="esc-orbe"><div class="orbe"></div></div>`;
-    return `<div class="esc-vacia"><p class="suave">Elige un sonido 👇</p></div>`;
-}
-
-export function sonidos(acc) {
-    let parar = null;
-    let actual = null;
-    let segundos = 0;
-    let reloj = null;
-    let premiado = false;
-
-    const caja = abrirCompleta(`
-        <div class="ambiente">
-            <h2>Sonidos de calma</h2>
-            <p class="suave pequeno">Elige uno, cierra los ojos y escucha. En iPhone, quita el modo silencio.</p>
-            <div class="escena" id="am-escena">${escena(null)}</div>
-            <div class="chips ancho" id="am-chips">
-                ${AMBIENTES.map(([id, t]) => `<button class="chip" data-am="${id}">${t}</button>`).join("")}
-            </div>
-            <p class="suave pequeno" id="am-tiempo"></p>
-        </div>`, {
-        clase: "modo-calma",
-        alCerrar: () => { if (parar) parar(); clearInterval(reloj); acc.refrescar(); },
-    });
-    const $escena = caja.querySelector("#am-escena");
-    const $tiempo = caja.querySelector("#am-tiempo");
-
-    caja.querySelector("#am-chips").addEventListener("click", (e) => {
-        const b = e.target.closest("[data-am]");
-        if (!b) return;
-        if (parar) parar();
-        parar = null;
-        const tipo = b.dataset.am === actual ? null : b.dataset.am; // tocar el mismo lo apaga
-        actual = tipo;
-        caja.querySelectorAll("[data-am]").forEach((x) => x.classList.toggle("sel", x.dataset.am === tipo));
-        $escena.innerHTML = escena(tipo);
-        if (tipo) parar = sonido.ambiente(tipo);
-    });
-
-    reloj = setInterval(() => {
-        if (!actual) return;
-        segundos++;
-        const m = Math.floor(segundos / 60);
-        const s = String(segundos % 60).padStart(2, "0");
-        $tiempo.textContent = `Escuchando ${m}:${s}`;
-        if (!premiado && segundos >= 60) {
-            premiado = true;
-            cuidar("calma");
-            aviso("Un minuto de calma. Tu planta lo agradece 💧");
-        }
     }, 1000);
 }

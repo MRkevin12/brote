@@ -8,7 +8,7 @@ import {
     datos, guardar, dia, hoy, sumarDias, cuidar,
     exportarTexto, importarTexto, borrarTodo, esc, nuevoId,
 } from "./datos.js";
-import { dibujarPlanta, etapa, nombreEtapa, progreso, mensaje } from "./jardin.js";
+import { dibujarPlanta, etapa, nombreEtapa, progreso, mensaje, momento } from "./jardin.js";
 import {
     registrarAcciones, abrirHoja, cerrarHoja, abrirCompleta, cerrarCompleta,
     aviso, animarRiego,
@@ -69,7 +69,39 @@ function render() {
 function ir(id) {
     pantalla = id;
     render();
+    entrar();
     window.scrollTo(0, 0);
+}
+
+// Al cambiar de pestaña, el contenido aparece suave, de abajo hacia arriba.
+// (No se usa en cada render: al marcar un hábito no queremos que todo se mueva.)
+function entrar() {
+    $app.classList.remove("entrando");
+    void $app.offsetWidth;
+    $app.classList.add("entrando");
+}
+
+// ---------- Pantalla de entrada ----------
+function saludoInicial() {
+    const h = new Date().getHours();
+    const saludo = h >= 5 && h < 12 ? "Buenos días" : h >= 12 && h < 20 ? "Buenas tardes" : "Buenas noches";
+    const frases = ["Respira. Estás aquí.", "Despacio también se llega.", "Un momento para ti.", "Hoy basta con un pasito."];
+    return `${saludo} 🌿 ${frases[Math.floor(Math.random() * frases.length)]}`;
+}
+
+function cerrarInicio() {
+    const $inicio = document.getElementById("inicio");
+    if (!$inicio) return;
+    document.getElementById("inicio-saludo").textContent = saludoInicial();
+    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const irse = () => {
+        if (!$inicio.isConnected || $inicio.classList.contains("fuera")) return;
+        $inicio.classList.add("fuera");
+        entrar();
+        setTimeout(() => $inicio.remove(), 900);
+    };
+    $inicio.addEventListener("click", irse); // tocar la pantalla la salta
+    setTimeout(irse, quieto ? 500 : 1900);
 }
 
 function fechaBonita() {
@@ -123,7 +155,7 @@ function vistaHoy() {
     return `
     <header class="cab"><h1>Hola 🌿</h1><p class="suave">${fechaBonita()}</p></header>
 
-    <section class="tarjeta jardin">
+    <section class="tarjeta jardin cielo-${momento()}">
         <div class="jardin-planta">${dibujarPlanta()}</div>
         <h2>${esc(datos().nombrePlanta)} · ${nombreEtapa(etapa())}</h2>
         <p class="mensaje">${mensaje()}</p>
@@ -545,4 +577,5 @@ registrarAcciones({
 
 // ---------- Arranque ----------
 render();
+cerrarInicio();
 registrarServiceWorker();

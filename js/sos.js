@@ -14,7 +14,8 @@
 import { cuidar } from "./datos.js";
 import { abrirHoja, cerrarHoja, abrirCompleta, cerrarCompleta, aviso } from "./ui.js";
 import * as sonido from "./sonido.js";
-import { romper, plastico, luz, tensa, mariposa, sonidos, suspiro } from "./herramientas.js";
+import { romper, plastico, luz, tensa, mariposa, suspiro } from "./herramientas.js";
+import { sonidos } from "./ambientes.js";
 import { cajon, vaciar, frases, sacudir, mandala, pausa478 } from "./herramientas-mas.js";
 
 const TAREAS = [
@@ -67,7 +68,7 @@ const GRUPOS = [
             ["mariposa", "🦋", "Abrazo de mariposa", "Golpecitos que calman"],
             ["cinco", "👀", "5-4-3-2-1", "Vuelve al presente"],
             ["pausa478", "🌙", "Pausa 4-7-8", "Exhala largo para bajar"],
-            ["sonidos", "🌧️", "Sonidos de calma", "Lluvia, mar o ruido suave"],
+            ["sonidos", "🌧️", "Sonidos de calma", "9 sonidos para mezclar"],
         ],
     },
 ];
