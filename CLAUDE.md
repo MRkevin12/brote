@@ -90,7 +90,7 @@ Está en la tarjeta de «Hoy», en el menú 🆘 Ahora y en Calma. Tiene mensaje
   (validar, normalizar, defusión, activación conductual, autocompasión). Sin IA en línea: el repo es público,
   no hay dónde guardar claves y la app debe funcionar sin internet. Debe decir siempre que no reemplaza a un profesional.
 - La opción «Me siento muy mal» manda a ayuda real y al kit de crisis. No quitar ni suavizar ese camino.
-- Para hablar de más temas: agregar un nodo en  de guia.js y una opción en .
+- Para hablar de más temas: agregar un nodo en `nodos()` de guia.js y una opción en `ESTADO`.
 - Sin verificar: cómo suena la voz en el teléfono (cambia mucho entre iPhone y Android); lip-sync es solo una animación, no sigue las sílabas.
 - Idea futura: que Teo recuerde con qué herramienta se sintió mejor la persona, y charlas de varios días.
 
