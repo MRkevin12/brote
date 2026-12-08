@@ -17,6 +17,7 @@ import * as sonido from "./sonido.js";
 import { registrarServiceWorker, textoVersion } from "./actualizacion.js";
 import { abrirAhora, abrirHerramienta, menuHerramientas } from "./sos.js";
 import { respiracion } from "./herramientas.js";
+import { abrirGuia, dibujarTeo, mensajeDelDia } from "./guia.js";
 
 const TABS = [
     { id: "hoy", nombre: "Hoy", icono: "🌱" },
@@ -166,6 +167,18 @@ function vistaHoy() {
     </section>
 
     ${animoHoy}
+
+    <section class="tarjeta teo-card">
+        <div class="teo-mini">${dibujarTeo()}</div>
+        <div class="teo-texto">
+            <h3>Teo, tu guía</h3>
+            <p class="suave">${esc(mensajeDelDia())}</p>
+        </div>
+        <div class="fila-botones teo-botones">
+            <button class="btn suave-btn" data-accion="teo" data-nodo="dia">🔊 Escuchar</button>
+            <button class="btn" data-accion="teo" data-nodo="inicio">Hablar con Teo</button>
+        </div>
+    </section>
 
     <section class="tarjeta">
         <h3>Tu semana</h3>
@@ -430,6 +443,15 @@ function vistaAjustes() {
         <label class="fila">Sonidos suaves
             <input type="checkbox" id="ajs-sonido" ${d.sonido ? "checked" : ""}>
         </label>
+        <label class="fila">Teo habla en voz alta
+            <input type="checkbox" id="ajs-guia-voz" ${d.guiaHabla !== false ? "checked" : ""}>
+        </label>
+        <label>Velocidad de la voz de Teo
+            <select id="ajs-guia-ritmo">
+                ${[[0.8, "Lenta"], [0.92, "Normal"], [1.05, "Rápida"]]
+                    .map(([v, t]) => `<option value="${v}" ${(d.guiaRitmo || 0.92) === v ? "selected" : ""}>${t}</option>`).join("")}
+            </select>
+        </label>
         <button class="btn" data-accion="guardar-ajustes">Guardar</button>
     </section>
 
@@ -456,14 +478,24 @@ function vistaAjustes() {
     Si necesitas ayuda, búscala.</p>`;
 }
 
+// Lo que las herramientas y Teo pueden pedirle a la app.
+const ACC = {
+    respirar, cinco,
+    kit: () => ir("kit"),
+    refrescar: render,
+    guia: () => abrirGuia(ACC),
+    herramienta: (id) => abrirHerramienta(id, ACC),
+};
+
 // ---------- Acciones de los botones ----------
 registrarAcciones({
     ir: (el) => ir(el.dataset.id),
     ahora: () => abrirAhora(),
     herr: (el) => {
         cerrarHoja();
-        abrirHerramienta(el.dataset.id, { respirar, cinco, kit: () => ir("kit"), refrescar: render });
+        abrirHerramienta(el.dataset.id, ACC);
     },
+    teo: (el) => abrirGuia(ACC, el.dataset.nodo || "inicio"),
     empezar: () => {
         const nombre = document.getElementById("bie-nombre").value.trim();
         const d = datos();
@@ -538,6 +570,8 @@ registrarAcciones({
         const d = datos();
         d.nombrePlanta = document.getElementById("ajs-nombre").value.trim() || "Brote";
         d.sonido = document.getElementById("ajs-sonido").checked;
+        d.guiaHabla = document.getElementById("ajs-guia-voz").checked;
+        d.guiaRitmo = Number(document.getElementById("ajs-guia-ritmo").value);
         guardar();
         aviso("Guardado");
         render();

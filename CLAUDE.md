@@ -6,7 +6,7 @@ Inspirada en Vida RPG (`../agenda`): mismo tema visual y misma forma de actualiz
 
 - Publicada en: https://mrkevin12.github.io/brote/
 - Repo (público): https://github.com/MRkevin12/brote — rama `main`, cuenta MRkevin12.
-- Versión actual: **6** (`brote-v6`).
+- Versión actual: **7** (`brote-v7`).
 
 ## Reglas que no se rompen
 
@@ -34,6 +34,7 @@ js/ambientes.js       sonidos de calma: 9 recetas sintetizadas, mezcla de 2, vol
                       pantalla oscura para dormir, escenas animadas
 js/sos.js             menú «Ahora», catálogo GRUPOS, abrirHerramienta(), elige por mí,
                       soltar / burbujas que suben / tareas
+js/guia.js            Teo, la guía con voz (speechSynthesis): guion, avatar SVG, mensajes de ánimo
 js/herramientas.js    respiracion() genérica, suspiro, plástico, romper, luz, tensa, mariposa
 js/herramientas-mas.js  cajón, vaciar, frases, sacudir, mandala, pausa478
 js/actualizacion.js   aviso «Actualizar» (compara caché brote-vN con VERSION_APP)
@@ -80,6 +81,18 @@ despacio los últimos 30 s), Wake Lock para que la pantalla no se apague y una p
   Si algún día suenan poco reales, la alternativa es archivos de audio con licencia libre metidos en `ARCHIVOS` de `sw.js`.
 - Para agregar un sonido: una receta en `RECETAS`, una fila en `AMBIENTES` y su caso en `escena()`.
 - Sin verificar: cómo suenan en un teléfono, y si en iPhone siguen con la pantalla bloqueada (probablemente no).
+
+**Teo, la guía con voz (hecho en v7).** Personaje animado (parpadea, respira, mueve la boca al hablar) que
+habla con la voz del propio teléfono (speechSynthesis; se puede cambiar de voz y de velocidad, o apagarla).
+Está en la tarjeta de «Hoy», en el menú 🆘 Ahora y en Calma. Tiene mensaje del día, conversación por opciones
+(ansioso, triste, abrumado, sin ganas, enojo, bien, muy mal) y ofrece herramientas según cómo se sienta la persona.
+- **Decisión importante:** es una *guía*, NO un «psicólogo». Textos escritos de antemano con técnicas conocidas
+  (validar, normalizar, defusión, activación conductual, autocompasión). Sin IA en línea: el repo es público,
+  no hay dónde guardar claves y la app debe funcionar sin internet. Debe decir siempre que no reemplaza a un profesional.
+- La opción «Me siento muy mal» manda a ayuda real y al kit de crisis. No quitar ni suavizar ese camino.
+- Para hablar de más temas: agregar un nodo en  de guia.js y una opción en .
+- Sin verificar: cómo suena la voz en el teléfono (cambia mucho entre iPhone y Android); lip-sync es solo una animación, no sigue las sílabas.
+- Idea futura: que Teo recuerde con qué herramienta se sintió mejor la persona, y charlas de varios días.
 
 **Visual (hecho en v6):** pantalla de entrada con brote que crece y saludo según la hora, aurora de fondo,
 contenido que entra suave al cambiar de pestaña, cielo del jardín según la hora real, tarjetas más redondeadas.

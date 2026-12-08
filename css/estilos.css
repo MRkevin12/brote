@@ -811,10 +811,69 @@ label.fila input { width: auto; margin: 0; }
 }
 .elige-carta b { font-family: var(--letra-titulo); font-weight: 400; font-size: 1.2rem; }
 
+/* ===== Teo, la guía ===== */
+.teo-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.teo-cuerpo { animation: teoRespira 4.2s ease-in-out infinite; transform-origin: 100px 200px; }
+@keyframes teoRespira { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(2px) scale(1.012); } }
+.teo-svg .ojos { transform-box: fill-box; transform-origin: center; animation: parpadeo 5s infinite; }
+@keyframes parpadeo { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+.teo-svg .boca-abierta { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.habla .boca-abierta { opacity: 1; animation: hablaBoca 0.24s ease-in-out infinite alternate; }
+.habla .boca-cerrada { opacity: 0; }
+@keyframes hablaBoca { from { transform: scaleY(0.2); } to { transform: scaleY(1.05); } }
+.habla .ceja { animation: ceja 1.4s ease-in-out infinite; }
+@keyframes ceja { 50% { transform: translateY(-2px); } }
+
+.guia { text-align: center; }
+.guia-av {
+    width: min(46vw, 190px); margin: 0 auto; cursor: pointer;
+    filter: drop-shadow(0 0 22px rgba(139, 92, 246, 0.45));
+}
+.guia-nombre { margin: 2px 0 10px; font-family: var(--letra-titulo); font-size: 1.05rem; color: var(--cian); }
+.guia-burbuja {
+    position: relative; min-height: 6.6em; display: grid; place-items: center; margin: 0 auto 14px; padding: 16px 16px;
+    font-size: 1.1rem; line-height: 1.5; text-align: center; cursor: pointer;
+    border: 1px solid var(--borde); border-radius: var(--radio);
+    background: linear-gradient(180deg, rgba(28, 21, 54, 0.95), rgba(13, 10, 28, 0.95));
+    box-shadow: 0 0 0 1px var(--tinta), 0 14px 30px -14px rgba(0, 0, 0, 0.8);
+}
+.guia-burbuja::before {
+    content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px;
+    transform: translateX(-50%) rotate(45deg); background: #1c1536;
+    border-left: 1px solid var(--borde); border-top: 1px solid var(--borde);
+}
+.guia-burbuja.nueva { animation: aparecer 0.45s var(--suave); }
+.guia-ops { display: grid; gap: 8px; }
+.guia-op {
+    min-height: 48px; padding: 12px 14px; font: inherit; font-weight: 600; color: var(--texto); text-align: left; cursor: pointer;
+    border: 1px solid rgba(139, 92, 246, 0.5); border-radius: var(--esquina);
+    background: linear-gradient(180deg, rgba(139, 92, 246, 0.2), rgba(139, 92, 246, 0.08));
+    animation: aparecer 0.4s var(--suave) both;
+}
+.guia-op:nth-child(2) { animation-delay: 0.05s; }
+.guia-op:nth-child(3) { animation-delay: 0.1s; }
+.guia-op:nth-child(4) { animation-delay: 0.15s; }
+.guia-op:nth-child(n + 5) { animation-delay: 0.2s; }
+.guia-op:active { transform: scale(0.98); }
+.guia-pie { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.guia-aviso { margin: 10px 0 0; }
+
+/* Tarjeta de Teo en «Hoy» */
+.teo-card { display: grid; grid-template-columns: 84px 1fr; gap: 4px 14px; align-items: center; }
+.teo-mini { width: 84px; }
+.teo-texto h3 { margin: 0 0 4px; }
+.teo-texto p { margin: 0; font-size: 0.95rem; }
+.teo-botones { grid-column: 1 / -1; margin-top: 8px; }
+select {
+    width: 100%; margin: 6px 0 10px; padding: 11px 12px; font: inherit; font-size: 16px; color: var(--texto);
+    background: var(--hundido); border: 1px solid var(--borde); border-radius: var(--esquina);
+}
+
 /* Menos movimiento si el teléfono lo pide (Accesibilidad → Reducir movimiento). */
 @media (prefers-reduced-motion: reduce) {
     body::before, body::after, .mecer, .aura, .titila, .luciernaga, .polen, .sol-halo, .nube-svg, .anillo, .orbe,
-    .tensa-bola.tensa, .sacu-fig, .inicio-luz, .app.entrando > *, .nube, .esc-pasto.mece, .llama, .rayos i { animation: none; }
+    .tensa-bola.tensa, .sacu-fig, .inicio-luz, .app.entrando > *, .nube, .esc-pasto.mece, .llama, .rayos i,
+    .teo-cuerpo, .teo-svg .ojos, .habla .ceja, .guia-op { animation: none; }
 }
 
 /* ===== Aviso ===== */

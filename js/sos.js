@@ -38,6 +38,7 @@ const TAREAS = [
 const GRUPOS = [
     {
         titulo: "No sabes por dónde empezar", color: "mente", items: [
+            ["guia", "🗣️", "Habla con Teo", "Tu guía, con voz"],
             ["elige", "🎲", "Elige por mí", "El azar decide, tú pruebas"],
         ],
     },
@@ -92,6 +93,7 @@ export function abrirHerramienta(id, acc) {
         soltar, burbujas, tareas,
         romper, plastico, luz, tensa, mariposa, sonidos, suspiro,
         cajon, vaciar, frases, sacudir, mandala, pausa478, elige,
+        guia: (a) => a.guia(),
         respirar: () => acc.respirar(),
         cinco: () => acc.cinco(),
         kit: () => acc.kit(),
