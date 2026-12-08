@@ -12,9 +12,10 @@
 // (Así este archivo no necesita importar app.js, que lo importa a él.)
 
 import { cuidar } from "./datos.js";
-import { abrirHoja, abrirCompleta, cerrarCompleta, aviso } from "./ui.js";
+import { abrirHoja, cerrarHoja, abrirCompleta, cerrarCompleta, aviso } from "./ui.js";
 import * as sonido from "./sonido.js";
 import { romper, plastico, luz, tensa, mariposa, sonidos, suspiro } from "./herramientas.js";
+import { cajon, vaciar, frases, sacudir, mandala, pausa478 } from "./herramientas-mas.js";
 
 const TAREAS = [
     "Cuenta hacia atrás de 7 en 7, empezando en 100.",
@@ -35,10 +36,18 @@ const TAREAS = [
 // Agrupadas por lo que estás sintiendo, para elegir rápido sin pensar mucho.
 const GRUPOS = [
     {
+        titulo: "No sabes por dónde empezar", color: "mente", items: [
+            ["elige", "🎲", "Elige por mí", "El azar decide, tú pruebas"],
+        ],
+    },
+    {
         titulo: "Si un pensamiento no se va", color: "mente", items: [
             ["soltar", "🍃", "Soltar un pensamiento", "Míralo irse flotando"],
             ["romper", "💥", "Rompe la preocupación", "Escríbela y hazla pedazos"],
             ["tareas", "🧩", "Otra tarea a tu mente", "Retos que cortan el ciclo"],
+            ["cajon", "🗂️", "Cajón de preocupaciones", "Guárdala y mírala después"],
+            ["vaciar", "📝", "Vaciar la mente", "2 minutos de escribir sin filtro"],
+            ["frases", "💬", "Frases para sostenerte", "Una frase para leer despacio"],
         ],
     },
     {
@@ -47,6 +56,8 @@ const GRUPOS = [
             ["luz", "✨", "Dibuja con luz", "Garabatea; todo se desvanece"],
             ["burbujas", "🎈", "Burbujas que suben", "30 s de atención en otra cosa"],
             ["tensa", "💪", "Tensa y suelta", "Afloja el cuerpo por partes"],
+            ["sacudir", "🐶", "Sacude la tensión", "Deja que el cuerpo se mueva"],
+            ["mandala", "🌸", "Mandala para colorear", "Pinta sin forma correcta"],
         ],
     },
     {
@@ -55,6 +66,7 @@ const GRUPOS = [
             ["respirar", "🌬️", "Respirar 4-4-6", "Sigue el círculo"],
             ["mariposa", "🦋", "Abrazo de mariposa", "Golpecitos que calman"],
             ["cinco", "👀", "5-4-3-2-1", "Vuelve al presente"],
+            ["pausa478", "🌙", "Pausa 4-7-8", "Exhala largo para bajar"],
             ["sonidos", "🌧️", "Sonidos de calma", "Lluvia, mar o ruido suave"],
         ],
     },
@@ -78,11 +90,51 @@ export function abrirHerramienta(id, acc) {
     const mapa = {
         soltar, burbujas, tareas,
         romper, plastico, luz, tensa, mariposa, sonidos, suspiro,
+        cajon, vaciar, frases, sacudir, mandala, pausa478, elige,
         respirar: () => acc.respirar(),
         cinco: () => acc.cinco(),
         kit: () => acc.kit(),
     };
     if (mapa[id]) mapa[id](acc);
+}
+
+// ---------- Elige por mí ----------
+// Cuando la mente no decide, el azar propone una herramienta. Se puede pedir otra.
+const CANDIDATAS = [
+    "soltar", "romper", "vaciar", "cajon", "frases", "plastico", "luz", "tensa",
+    "sacudir", "mandala", "mariposa", "suspiro", "pausa478", "sonidos",
+];
+
+function elige(acc) {
+    const ITEMS = GRUPOS.flatMap((g) => g.items);
+    const info = (id) => ITEMS.find((x) => x[0] === id);
+    let id = CANDIDATAS[Math.floor(Math.random() * CANDIDATAS.length)];
+
+    const caja = abrirHoja(`
+        <h2>Elige por mí</h2>
+        <p class="suave">Cuando no sabes por dónde empezar, deja que decida el azar. Si no te gusta, pide otra.</p>
+        <div class="elige-carta" id="el-carta"></div>
+        <div class="fila-botones">
+            <button class="btn suave-btn" id="el-otra">Otra</button>
+            <button class="btn" id="el-ir">Probar esta</button>
+        </div>`);
+    const $carta = caja.querySelector("#el-carta");
+    const mostrar = () => {
+        const [, ico, nombre, desc] = info(id);
+        $carta.innerHTML = `<span class="herr-ico">${ico}</span><b>${nombre}</b><small class="suave">${desc}</small>`;
+    };
+    mostrar();
+    caja.querySelector("#el-otra").addEventListener("click", () => {
+        let n = id;
+        while (n === id) n = CANDIDATAS[Math.floor(Math.random() * CANDIDATAS.length)];
+        id = n;
+        sonido.toque();
+        mostrar();
+    });
+    caja.querySelector("#el-ir").addEventListener("click", () => {
+        cerrarHoja();
+        abrirHerramienta(id, acc);
+    });
 }
 
 // ---------- Menú «Ahora» ----------
