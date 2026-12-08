@@ -33,7 +33,7 @@ export function vistaDiario() {
     </section>
     ${entradas.length
         ? entradas.map((e) => `
-        <article class="tarjeta diario-entrada">
+        <article class="tarjeta diario-entrada m${e.animo || 0}">
             <header>
                 <span class="diario-cara">${CARAS[e.animo] || "📝"}</span>
                 <small class="suave">${esc(fechaBonita(e.fecha))}${e.hora ? " · " + esc(e.hora) : ""}</small>

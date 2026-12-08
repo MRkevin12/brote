@@ -168,7 +168,10 @@ function vistaHoy() {
     }).join("");
 
     const animoHoy = d.animo
-        ? `<button class="tarjeta" data-accion="checkin">Hoy te sientes ${CARAS[d.animo - 1].e} ${CARAS[d.animo - 1].t} · cambiar</button>`
+        ? `<button class="tarjeta animo-hoy m${d.animo}" data-accion="checkin">
+            <span class="animo-hoy-cara">${CARAS[d.animo - 1].e}</span>
+            <span><b>Hoy te sientes ${CARAS[d.animo - 1].t}</b><small class="suave">Toca para cambiarlo</small></span>
+        </button>`
         : `<button class="btn grande" data-accion="checkin">¿Cómo estás hoy?</button>`;
 
     return `
