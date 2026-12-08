@@ -6,7 +6,7 @@
 // IMPORTANTE: cada vez que publiques cambios, sube VERSION (brote-v2, brote-v3…).
 // Si agregas archivos nuevos, súmalos también a ARCHIVOS.
 
-const VERSION = "brote-v2";   // debe coincidir con VERSION_APP de js/version.js (2 → "brote-v2")
+const VERSION = "brote-v3";   // debe coincidir con VERSION_APP de js/version.js (3 → "brote-v3")
 
 const ARCHIVOS = [
     "./",
@@ -20,6 +20,7 @@ const ARCHIVOS = [
     "./js/ui.js",
     "./js/sonido.js",
     "./js/version.js",
+    "./js/sos.js",
     "./js/actualizacion.js",
     "./iconos/icono-192.png",
     "./iconos/icono-512.png",

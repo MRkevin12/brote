@@ -15,6 +15,7 @@ import {
 } from "./ui.js";
 import * as sonido from "./sonido.js";
 import { registrarServiceWorker, textoVersion } from "./actualizacion.js";
+import { abrirAhora } from "./sos.js";
 
 const TABS = [
     { id: "hoy", nombre: "Hoy", icono: "🌱" },
@@ -46,9 +47,11 @@ const PASOS_CINCO = [
 let pantalla = "hoy";
 const $app = document.getElementById("app");
 const $tabs = document.getElementById("tabs");
+const $sos = document.getElementById("sos");
 
 // ---------- Mostrar ----------
 function render() {
+    $sos.hidden = !datos().iniciado;   // el botón «Ahora» solo aparece después de la bienvenida
     if (!datos().iniciado) {
         $tabs.innerHTML = "";
         $app.innerHTML = vistaBienvenida();
@@ -468,6 +471,7 @@ function vistaAjustes() {
 // ---------- Acciones de los botones ----------
 registrarAcciones({
     ir: (el) => ir(el.dataset.id),
+    ahora: () => abrirAhora({ respirar, cinco, kit: () => ir("kit"), refrescar: render }),
     empezar: () => {
         const nombre = document.getElementById("bie-nombre").value.trim();
         const d = datos();
