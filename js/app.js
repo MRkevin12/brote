@@ -18,14 +18,30 @@ import { registrarServiceWorker, textoVersion } from "./actualizacion.js";
 import { abrirAhora, abrirHerramienta, menuHerramientas } from "./sos.js";
 import { respiracion } from "./herramientas.js";
 import { abrirGuia, dibujarTeo, mensajeDelDia } from "./guia.js";
+import { vistaPatrones, abrirResumen } from "./patrones.js";
+import { vistaDiario, diarioNuevo, diarioBorrar } from "./diario.js";
+import {
+    vistaProgramas, tarjetaPrograma, programaEmpezar, programaLeccion, programaRepasar, programaDejar,
+} from "./programas.js";
+import { vistaLibro, abrirLibro } from "./libro.js";
 
 const TABS = [
     { id: "hoy", nombre: "Hoy", icono: "🌱" },
     { id: "calma", nombre: "Calma", icono: "🫧" },
-    { id: "pensar", nombre: "Pensar", icono: "🧭" },
+    { id: "crecer", nombre: "Crecer", icono: "🧭" },
+    { id: "libro", nombre: "Superación", icono: "📖" },
     { id: "kit", nombre: "Kit", icono: "🆘" },
     { id: "ajustes", nombre: "Ajustes", icono: "⚙️" },
 ];
+
+// Las partes de la pestaña «Crecer».
+const SUBS = [
+    ["programa", "📅 Programas"],
+    ["diario", "📓 Diario"],
+    ["patrones", "📈 Patrones"],
+    ["pensar", "🧭 Pensar"],
+];
+let sub = "programa";
 
 const CARAS = [
     { n: 1, e: "😣", t: "muy mal" },
@@ -63,12 +79,13 @@ function render() {
         `<button class="tab ${t.id === pantalla ? "activa" : ""}" data-accion="ir" data-id="${t.id}">
             <span>${t.icono}</span>${t.nombre}
         </button>`).join("");
-    const vistas = { hoy: vistaHoy, calma: vistaCalma, pensar: vistaPensar, kit: vistaKit, ajustes: vistaAjustes };
-    $app.innerHTML = vistas[pantalla]();
+    const vistas = { hoy: vistaHoy, calma: vistaCalma, crecer: vistaCrecer, libro: vistaLibro, kit: vistaKit, ajustes: vistaAjustes };
+    $app.innerHTML = (vistas[pantalla] || vistaHoy)();
 }
 
-function ir(id) {
+function ir(id, parte) {
     pantalla = id;
+    if (parte) sub = parte;
     render();
     entrar();
     window.scrollTo(0, 0);
@@ -168,6 +185,8 @@ function vistaHoy() {
 
     ${animoHoy}
 
+    ${tarjetaPrograma()}
+
     <section class="tarjeta teo-card">
         <div class="teo-mini">${dibujarTeo()}</div>
         <div class="teo-texto">
@@ -198,9 +217,23 @@ function vistaHoy() {
         <h3>Un respiro</h3>
         <div class="fila-botones">
             <button class="btn" data-accion="ir" data-id="calma">Respirar</button>
-            <button class="btn" data-accion="ir" data-id="pensar">Revisar un pensamiento</button>
+            <button class="btn" data-accion="ir" data-id="crecer" data-sub="pensar">Revisar un pensamiento</button>
+            <button class="btn suave-btn" data-accion="ir" data-id="crecer" data-sub="diario">📓 Escribir en el diario</button>
+            <button class="btn suave-btn" data-accion="ir" data-id="libro">📖 Leer una historia</button>
         </div>
     </section>`;
+}
+
+// ---------- Crecer: programas, diario, patrones y pensamientos ----------
+function vistaCrecer() {
+    const contenido = { programa: vistaProgramas, diario: vistaDiario, patrones: vistaPatrones, pensar: vistaPensar }[sub] || vistaProgramas;
+    return `
+    <header class="cab"><h1>Crecer</h1>
+        <p class="suave">Para los días tranquilos: aprender, escribir y conocerte un poco más.</p></header>
+    <nav class="sub-tabs">
+        ${SUBS.map(([id, t]) => `<button class="chip ${id === sub ? "sel" : ""}" data-accion="sub" data-id="${id}">${t}</button>`).join("")}
+    </nav>
+    ${contenido()}`;
 }
 
 // Hoja para registrar cómo estás. Guarda la selección en `sel` y solo al final escribe en el día.
@@ -348,9 +381,11 @@ function vistaPensar() {
             <small class="suave">${esc(p.fecha)}</small>
         </article>`).join("");
     return `
-    <header class="cab"><h1>Revisar un pensamiento</h1>
-        <p class="suave">Un pensamiento no siempre es un hecho. Vamos a mirarlo de cerca.</p></header>
-    <button class="btn grande" data-accion="pensar-nuevo">Escribir uno</button>
+    <section class="tarjeta">
+        <h3>Revisar un pensamiento</h3>
+        <p class="suave">Un pensamiento no siempre es un hecho. Vamos a mirarlo de cerca, con 5 preguntas.</p>
+        <button class="btn grande" data-accion="pensar-nuevo">Escribir uno</button>
+    </section>
     ${lista || `<p class="suave">Aquí aparecerán los pensamientos que revises.</p>`}`;
 }
 
@@ -484,12 +519,29 @@ const ACC = {
     kit: () => ir("kit"),
     refrescar: render,
     guia: () => abrirGuia(ACC),
-    herramienta: (id) => abrirHerramienta(id, ACC),
+    // Los programas también mandan a «pensar» y al diario, que no son herramientas de calma.
+    herramienta: (id, emocion) => {
+        if (id === "pensar") return pensarNuevo();
+        if (id === "diario") return diarioNuevo(render);
+        abrirHerramienta(id, ACC, emocion);
+    },
 };
 
 // ---------- Acciones de los botones ----------
 registrarAcciones({
-    ir: (el) => ir(el.dataset.id),
+    ir: (el) => ir(el.dataset.id, el.dataset.sub),
+    sub: (el) => {
+        sub = el.dataset.id;
+        render();
+    },
+    resumen: () => abrirResumen(),
+    "diario-nuevo": () => diarioNuevo(render),
+    "diario-borrar": (el) => diarioBorrar(el.dataset.id, render),
+    "programa-empezar": (el) => programaEmpezar(el.dataset.id, render, ACC),
+    "programa-leccion": () => programaLeccion(render, ACC),
+    "programa-repasar": () => programaRepasar(render, ACC),
+    "programa-dejar": () => programaDejar(render),
+    "libro-abrir": (el) => abrirLibro(el.dataset.id, el.dataset.seguir === "1", render),
     ahora: () => abrirAhora(),
     herr: (el) => {
         cerrarHoja();

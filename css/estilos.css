@@ -904,7 +904,7 @@ select {
 /* ===== Barra inferior (pestañas de Vida RPG) ===== */
 .tabs {
     position: fixed; right: 0; bottom: 0; left: 0; z-index: 40;
-    display: grid; grid-template-columns: repeat(5, 1fr);
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
     max-width: 640px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom);
     background: rgba(11, 8, 22, 0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid rgba(44, 35, 82, 0.8);
@@ -913,8 +913,10 @@ select {
 .tab {
     display: grid; place-items: center; align-content: center; gap: 3px;
     height: 64px; padding: 0; border: none; background: none;
-    font: inherit; font-size: 0.68rem; font-weight: 600; color: var(--texto-suave); cursor: pointer;
+    font: inherit; font-size: 0.66rem; font-weight: 600; color: var(--texto-suave); cursor: pointer;
+    min-width: 0; letter-spacing: -0.01em;
 }
+@media (max-width: 370px) { .tab { font-size: 0.6rem; } }
 .tab span { font-size: 1.3rem; }
 .tab { position: relative; }
 .tab.activa { color: var(--cian); }
@@ -928,3 +930,164 @@ select {
 .bienvenida { padding-top: 20px; text-align: center; }
 .bienvenida p { line-height: 1.5; }
 .bienvenida label { margin-top: 18px; text-align: left; }
+
+/* ===== Pequeñas piezas comunes (v8) ===== */
+.centro { text-align: center; }
+.btn-texto {
+    display: block; margin: 10px auto 0; padding: 8px; border: 0; background: none;
+    font: inherit; font-size: 0.9rem; color: var(--texto-suave); text-decoration: underline; cursor: pointer;
+}
+.ayuda-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.ayuda-ops .btn { margin: 0; padding: 12px 6px; }
+
+/* Pantallas completas con mucho texto: se pueden desplazar. */
+.completa.modo-leer, .completa.modo-libro { overflow-y: auto; align-items: flex-start; }
+.completa.modo-leer .completa-contenido, .completa.modo-libro .completa-contenido { margin: auto; padding-top: 48px; }
+
+/* ===== Crecer ===== */
+.sub-tabs {
+    display: flex; gap: 8px; margin: 0 -14px 14px; padding: 2px 14px 6px;
+    overflow-x: auto; scrollbar-width: none;
+}
+.sub-tabs::-webkit-scrollbar { display: none; }
+.sub-tabs .chip { flex: none; white-space: nowrap; }
+
+/* Programas */
+.programa-mini, .programa-op { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.programa-mini b, .programa-op b { display: block; }
+.programa-mini small, .programa-op small { display: block; margin-top: 2px; }
+.programa-mini { border-color: rgba(52, 211, 153, 0.45); background: linear-gradient(90deg, rgba(52, 211, 153, 0.12), var(--panel)); }
+.programa-ico { font-size: 1.9rem; flex: none; }
+.programa-actual { border-color: rgba(139, 92, 246, 0.5); }
+.prog-puntos { display: flex; gap: 8px; margin: 8px 0 12px; }
+.prog-punto { flex: 1; height: 8px; border-radius: 4px; background: var(--hundido); border: 1px solid var(--borde); }
+.prog-punto.hecho { background: var(--verde); border-color: var(--verde); box-shadow: 0 0 8px rgba(52, 211, 153, 0.5); }
+.prog-punto.hoy { border-color: var(--cian); animation: titilar 1.6s ease-in-out infinite; }
+@keyframes titilar { 50% { box-shadow: 0 0 10px var(--cian); } }
+
+.leccion { text-align: left; }
+.leccion h2 { margin: 6px 0 12px; font-family: var(--letra-titulo); font-weight: 400; }
+.lec-texto { font-size: 1.08rem; line-height: 1.65; }
+.lec-practica {
+    margin: 16px 0; padding: 14px 16px; border-radius: var(--radio);
+    background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.4);
+}
+.lec-practica p { margin: 6px 0; }
+.lec-nav { align-items: center; justify-content: space-between; }
+.lec-nav .btn { margin: 0; }
+
+/* Diario */
+.diario-idea { margin: 10px 0; padding: 10px 12px; border-radius: var(--esquina); background: rgba(251, 191, 36, 0.08); border: 1px dashed rgba(251, 191, 36, 0.4); }
+.diario-entrada header { display: flex; align-items: center; gap: 10px; }
+.diario-entrada header small { flex: 1; }
+.diario-cara { font-size: 1.5rem; }
+.diario-texto { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.diario-area { min-height: 200px; line-height: 1.55; }
+
+/* Patrones */
+.pt-grafico { display: block; width: 100%; height: auto; margin-top: 6px; }
+.pt-guia { stroke: var(--borde); stroke-width: 1; stroke-dasharray: 2 4; }
+.pt-linea { fill: none; stroke: var(--violeta); stroke-width: 2; stroke-linejoin: round; opacity: 0.8; }
+.pun-svg { stroke: var(--fondo); stroke-width: 1.5; }
+.pun-svg.n1 { fill: #fb7185; }
+.pun-svg.n2 { fill: #fb923c; }
+.pun-svg.n3 { fill: #facc15; }
+.pun-svg.n4 { fill: #4ade80; }
+.pun-svg.n5 { fill: #22d3ee; }
+.pt-ejes { display: flex; justify-content: space-between; }
+.pt-lista { list-style: none; margin: 8px 0; padding: 0; }
+.pt-lista li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+.pt-lista li:last-child { border-bottom: 0; }
+.pt-lista span { font-size: 1.4rem; flex: none; }
+.pt-lista p { margin: 0; }
+.res-texto { min-height: 240px; margin-top: 10px; font-size: 0.85rem; line-height: 1.5; }
+
+/* ===== Superación: el libro ===== */
+.libro-seguir { display: flex; align-items: center; gap: 14px; cursor: pointer; border-color: rgba(251, 191, 36, 0.5); }
+.libro-seguir b, .libro-seguir small { display: block; }
+.libro-seguir-ico { font-size: 1.8rem; }
+
+/* La estantería: tapas de libro con lomo, como en una biblioteca. */
+.estante {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 14px;
+    padding: 6px 4px 22px; margin-bottom: 12px;
+    background: linear-gradient(transparent calc(100% - 12px), #3b2a1e calc(100% - 12px), #2a1d14);
+    border-radius: 0 0 6px 6px;
+}
+.libro-tapa {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    aspect-ratio: 3 / 4; padding: 14px 10px 14px 20px; cursor: pointer; text-align: center;
+    color: #fff8ec; font: inherit;
+    border: 0; border-radius: 3px 10px 10px 3px;
+    background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(255, 255, 255, 0.12) 10px, transparent 16px),
+        radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.18), transparent 60%),
+        var(--tapa);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45), inset -3px 0 0 rgba(255, 255, 255, 0.15);
+    transition: transform 0.25s var(--suave), box-shadow 0.25s;
+}
+.libro-tapa:active { transform: translateY(-4px) rotate(-1deg); }
+@media (hover: hover) { .libro-tapa:hover { transform: translateY(-4px); box-shadow: 0 16px 24px rgba(0, 0, 0, 0.5); } }
+.tapa-lomo { position: absolute; left: 10px; top: 8px; bottom: 8px; width: 1px; background: rgba(255, 255, 255, 0.25); }
+.tapa-ico { font-size: 2.2rem; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)); }
+.tapa-nombre { font-family: Georgia, "Times New Roman", serif; font-size: 1.02rem; line-height: 1.2; }
+.tapa-tema { font-size: 0.75rem; opacity: 0.85; line-height: 1.25; }
+.tapa-leido {
+    position: absolute; right: 8px; top: 8px; padding: 2px 7px; border-radius: 10px;
+    font-size: 0.68rem; background: rgba(0, 0, 0, 0.35);
+}
+.libro-tapa.leido { filter: saturate(0.85); }
+
+/* El lector: una página de papel sobre un fondo cálido. */
+.completa.modo-libro { background: radial-gradient(circle at 50% 30%, #2a1f3d, #0e0a18 75%); }
+.lector { display: flex; flex-direction: column; gap: 14px; }
+.libro-abierto {
+    position: relative; perspective: 1400px;
+    padding: 0 0 0 6px; border-radius: 4px 12px 12px 4px;
+    background: var(--tapa);           /* el borde de la tapa asoma a la izquierda */
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.pagina {
+    position: relative; display: flex; flex-direction: column; justify-content: center;
+    min-height: min(62vh, 520px); padding: 34px 24px 38px; text-align: left;
+    color: #3d3024; font-family: Georgia, "Times New Roman", serif;
+    border-radius: 2px 10px 10px 2px;
+    background:
+        linear-gradient(90deg, rgba(90, 60, 30, 0.18), transparent 22px),
+        repeating-linear-gradient(180deg, transparent 0 3px, rgba(120, 90, 50, 0.025) 3px 4px),
+        #f7efdd;
+    box-shadow: inset 0 0 30px rgba(140, 100, 50, 0.15), 3px 0 0 #e8dcc2, 6px 0 0 #d9caab;
+    transform-origin: left center; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.pagina-cab { position: absolute; top: 12px; left: 0; right: 0; text-align: center; font-size: 0.75rem; letter-spacing: 0.08em; color: #9a8466; font-style: italic; }
+.pagina-num { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 0.8rem; color: #9a8466; }
+.pagina-texto { margin: 0; font-size: 1.14rem; line-height: 1.75; }
+.pagina-texto::first-letter { font-size: 2.6em; float: left; line-height: 0.9; margin: 4px 6px 0 0; color: var(--tapa); font-weight: 700; }
+.frase { border-radius: 3px; transition: background 0.3s; }
+.frase.leyendo { background: rgba(251, 191, 36, 0.38); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.38); }
+
+.pagina h2, .pagina h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: 0; }
+.portada { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.portada-ico { font-size: 4rem; }
+.portada h2 { margin: 6px 0 0; font-size: 1.7rem; color: var(--tapa); }
+.portada-tema { margin: 0; font-size: 1.15rem; font-style: italic; }
+.portada .suave, .pagina-final .suave { color: #8a7458; }
+.portada-ayuda { margin-top: 28px; font-size: 0.85rem; }
+.pagina-final h3 { margin: 0 0 12px; color: var(--tapa); font-size: 1.3rem; }
+.pagina-final .pagina-texto::first-letter { font-size: inherit; float: none; margin: 0; color: inherit; font-weight: inherit; }
+.pagina-final .btn { margin-top: 18px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+
+.pagina.pasa-izq { animation: pasaIzq 0.5s var(--suave); }
+.pagina.pasa-der { animation: pasaDer 0.5s var(--suave); }
+@keyframes pasaIzq { from { transform: rotateY(-24deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
+@keyframes pasaDer { from { transform: rotateY(14deg) translateX(-12px); opacity: 0.3; } to { transform: none; opacity: 1; } }
+
+.lector-barra { display: flex; gap: 10px; justify-content: center; }
+.lector-barra .btn { margin: 0; min-width: 60px; }
+.lector-barra #lb-oir { flex: 1; max-width: 220px; }
+.lector-barra .btn:disabled { opacity: 0.35; }
+
+@media (prefers-reduced-motion: reduce) {
+    .pagina.pasa-izq, .pagina.pasa-der, .prog-punto.hoy { animation: none; }
+    .libro-tapa { transition: none; }
+}

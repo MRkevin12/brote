@@ -60,6 +60,11 @@ function estadoInicial() {
         registro: {},
         habitos: HABITOS_INICIALES.map((h) => ({ ...h })),
         pensamientos: [],       // los pensamientos que ya trabajaste
+        diario: [],             // { id, fecha, hora, animo, texto }
+        ayuda: [],              // { fecha, herr, emocion, resultado: "mejor"|"igual"|"peor" } — Teo aprende de esto
+        programa: null,         // { id, empezado, hechos: [fechas] } — el programa de 7 días en curso
+        programasTerminados: [], // ids
+        libro: { leidas: [], ultima: null, pagina: 0 }, // sección Superación
         kit: {                  // kit de crisis: lo llenas tú
             razones: [],
             personas: [],       // { nombre, tel }
@@ -79,7 +84,11 @@ function cargar() {
         // un campo, las partidas viejas lo reciben con su valor por defecto.
         const guardado = JSON.parse(texto);
         const base = estadoInicial();
-        return { ...base, ...guardado, kit: { ...base.kit, ...(guardado.kit || {}) } };
+        return {
+            ...base, ...guardado,
+            kit: { ...base.kit, ...(guardado.kit || {}) },
+            libro: { ...base.libro, ...(guardado.libro || {}) },
+        };
     } catch (e) {
         console.error("No se pudo leer lo guardado", e);
         return estadoInicial();
@@ -129,8 +138,14 @@ const LIMITE_DIARIO = {
     calma: 4,
     pensamiento: 2,
     kit: 1,
+    diario: 1,
+    programa: 1,
+    libro: 2,
 };
 const PUNTOS = {
+    diario: 2,
+    programa: 3,
+    libro: 1,
     checkin: 2,
     gratitud: 1,
     habito: 1,

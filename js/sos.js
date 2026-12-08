@@ -11,8 +11,8 @@
 // Recibe `acc` desde app.js: { respirar, cinco, kit, refrescar }.
 // (Así este archivo no necesita importar app.js, que lo importa a él.)
 
-import { cuidar } from "./datos.js";
-import { abrirHoja, cerrarHoja, abrirCompleta, cerrarCompleta, aviso } from "./ui.js";
+import { cuidar, datos, guardar, hoy } from "./datos.js";
+import { abrirHoja, cerrarHoja, abrirCompleta, cerrarCompleta, aviso, despuesDeCerrar } from "./ui.js";
 import * as sonido from "./sonido.js";
 import { romper, plastico, luz, tensa, mariposa, suspiro } from "./herramientas.js";
 import { sonidos } from "./ambientes.js";
@@ -88,7 +88,12 @@ export function menuHerramientas() {
         </div>`).join("");
 }
 
-export function abrirHerramienta(id, acc) {
+export function nombreHerramienta(id) {
+    return GRUPOS.flatMap((g) => g.items).find((x) => x[0] === id)?.[2] || id;
+}
+
+// emocion: cómo se sentía la persona al abrirla (viene de Teo; puede ser null).
+export function abrirHerramienta(id, acc, emocion = null) {
     const mapa = {
         soltar, burbujas, tareas,
         romper, plastico, luz, tensa, mariposa, sonidos, suspiro,
@@ -98,7 +103,71 @@ export function abrirHerramienta(id, acc) {
         cinco: () => acc.cinco(),
         kit: () => acc.kit(),
     };
-    if (mapa[id]) mapa[id](acc);
+    if (!mapa[id]) return;
+    mapa[id](acc);
+    // Al cerrar la herramienta, preguntamos con calma si ayudó (no en las que no son ejercicios).
+    if (!["kit", "elige", "guia"].includes(id)) {
+        const inicio = Date.now();
+        despuesDeCerrar(() => preguntarAyuda(id, emocion, inicio));
+    }
+}
+
+// ---------- ¿Te ayudó? ----------
+// Se guarda en datos().ayuda. Teo lo usa para sugerir lo que te sirvió,
+// y la sección de patrones lo muestra. Solo se pregunta si la usaste un rato.
+function preguntarAyuda(id, emocion, inicio) {
+    if (Date.now() - inicio < 20000) return;
+    const caja = abrirHoja(`
+        <h2>¿Cómo te sientes ahora?</h2>
+        <p class="suave">Comparado con antes de «${nombreHerramienta(id)}». Así Teo aprende qué te sirve.</p>
+        <div class="ayuda-ops">
+            <button class="btn suave-btn" data-r="mejor">🙂 Mejor</button>
+            <button class="btn suave-btn" data-r="igual">😐 Igual</button>
+            <button class="btn suave-btn" data-r="peor">🙁 Peor</button>
+        </div>
+        <button class="btn-texto" data-r="">Prefiero no decir</button>`);
+    caja.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-r]");
+        if (!b) return;
+        const r = b.dataset.r;
+        if (r) {
+            const d = datos();
+            d.ayuda = d.ayuda || [];
+            d.ayuda.push({ fecha: hoy(), herr: id, emocion, resultado: r });
+            guardar();
+        }
+        cerrarHoja();
+        if (r === "mejor") aviso("Qué bueno. Lo voy a recordar 🌱");
+        if (r === "peor") aviso("Gracias por decirlo. No todo sirve siempre; puedes probar otra cosa o hablar con Teo 💜");
+    });
+}
+
+// La herramienta que más veces te hizo sentir mejor con esa emoción (o en general).
+export function favorita(emocion) {
+    const ayuda = datos().ayuda || [];
+    const contar = (lista) => {
+        const puntos = {};
+        for (const a of lista) {
+            if (!puntos[a.herr]) puntos[a.herr] = { id: a.herr, veces: 0, neto: 0 };
+            if (a.resultado === "mejor") { puntos[a.herr].veces++; puntos[a.herr].neto++; }
+            if (a.resultado === "peor") puntos[a.herr].neto--;
+        }
+        return Object.values(puntos).filter((p) => p.veces > 0 && p.neto > 0).sort((a, b) => b.neto - a.neto || b.veces - a.veces)[0] || null;
+    };
+    return contar(ayuda.filter((a) => a.emocion === emocion)) ||
+        (() => { const g = contar(ayuda); return g && g.veces >= 2 ? g : null; })();
+}
+
+// Las que más ayudan en general (para la sección de patrones).
+export function lasQueMasAyudan(n = 3) {
+    const puntos = {};
+    for (const a of datos().ayuda || []) {
+        if (!puntos[a.herr]) puntos[a.herr] = { id: a.herr, mejor: 0, total: 0 };
+        puntos[a.herr].total++;
+        if (a.resultado === "mejor") puntos[a.herr].mejor++;
+    }
+    return Object.values(puntos).filter((p) => p.mejor > 0).sort((a, b) => b.mejor - a.mejor).slice(0, n)
+        .map((p) => ({ ...p, nombre: nombreHerramienta(p.id) }));
 }
 
 // ---------- Elige por mí ----------

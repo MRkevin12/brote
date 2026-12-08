@@ -13,6 +13,8 @@
 import { datos, guardar, cuidar, hoy } from "./datos.js";
 import { abrirCompleta, cerrarCompleta, aviso } from "./ui.js";
 import { diasSinCuidar, etapa, nombreEtapa } from "./jardin.js";
+import { hayVoz, vozActiva, elegirVoz, partir, hablarFrase, listaVoces, hablando, callar } from "./voz.js";
+import { favorita, nombreHerramienta } from "./sos.js";
 
 // ---------- Mensajes de ánimo ----------
 // Realistas, sin "todo pasa por algo" ni positividad forzada.
@@ -59,51 +61,6 @@ function dosAlAzar() {
 function saludo() {
     const h = new Date().getHours();
     return h >= 5 && h < 12 ? "Buenos días" : h >= 12 && h < 20 ? "Buenas tardes" : "Buenas noches";
-}
-
-// ---------- Voz ----------
-export const hayVoz = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-
-let voces = [];
-function cargarVoces() {
-    voces = (window.speechSynthesis.getVoices() || []).filter((v) => /^es/i.test(v.lang));
-}
-if (hayVoz()) {
-    cargarVoces();
-    // Muchos navegadores cargan las voces un momento después de abrir la página.
-    window.speechSynthesis.addEventListener?.("voiceschanged", cargarVoces);
-}
-
-export const vozActiva = () => hayVoz() && datos().guiaHabla !== false;
-
-// Prefiere español latino y voces "naturales"; la persona puede cambiarla.
-function elegirVoz() {
-    const guardada = voces.find((v) => v.name === datos().guiaVozNombre);
-    if (guardada) return guardada;
-    const puntos = (v) =>
-        (/es-(MX|US|419|AR|CO|CL|PE)/i.test(v.lang) ? 3 : /es-ES/i.test(v.lang) ? 2 : 1) +
-        (/natural|neural|online|google|paulina|m[oó]nica|sabina|helena/i.test(v.name) ? 2 : 0);
-    return [...voces].sort((a, b) => puntos(b) - puntos(a))[0] || null;
-}
-
-// Frases cortas: algunos navegadores cortan las muy largas a mitad.
-const partir = (t) => t.match(/[^.!?…]+[.!?…]*/g)?.map((s) => s.trim()).filter(Boolean) || [t];
-
-function hablarFrase(texto) {
-    return new Promise((resolve) => {
-        const u = new SpeechSynthesisUtterance(texto);
-        const v = elegirVoz();
-        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "es-MX";
-        u.rate = datos().guiaRitmo || 0.92;
-        u.pitch = 1;
-        let listo = false;
-        const fin = () => { if (!listo) { listo = true; resolve(); } };
-        u.onend = fin;
-        u.onerror = fin;
-        window.speechSynthesis.speak(u);
-        // Red de seguridad: algunos navegadores nunca avisan que terminaron.
-        setTimeout(fin, texto.length * 150 + 3000);
-    });
 }
 
 // ---------- Dibujo de Teo ----------
@@ -304,6 +261,26 @@ function nodos() {
     };
 }
 
+// ---------- Teo recuerda lo que te ayudó ----------
+const EMOCIONES = ["ansioso", "triste", "abrumado", "sinanimo", "enojo", "crisis"];
+
+// Si alguna herramienta te hizo sentir mejor con esta emoción, Teo la menciona
+// y la pone primera. Nunca la impone: las demás opciones siguen ahí.
+function conLoQueAyudo(emocion, def) {
+    if (emocion === "crisis") return def; // en crisis, primero la ayuda real
+    const fav = favorita(emocion);
+    if (!fav) return def;
+    const nombre = nombreHerramienta(fav.id);
+    const veces = fav.veces > 1 ? `, ${fav.veces} veces` : "";
+    const dice = [...def.dice];
+    dice.splice(Math.max(1, dice.length - 1), 0,
+        `Me acuerdo de algo: cuando te sentiste así antes, ${nombre.toLowerCase()} te ayudó${veces}. Si quieres, lo repetimos.`);
+    return {
+        dice,
+        opciones: [{ t: `⭐ Lo que te ayudó: ${nombre}`, herr: fav.id }, ...def.opciones.filter((o) => o.herr !== fav.id)],
+    };
+}
+
 // ---------- Pantalla ----------
 export function abrirGuia(acc, nodoInicial = "inicio") {
     let turno = 0;          // sube cada vez que cambia lo que Teo dice; así las frases viejas se detienen
@@ -312,6 +289,7 @@ export function abrirGuia(acc, nodoInicial = "inicio") {
     let esperaRes = null;
     let cierreDado = false;
     let opcionesActuales = [];
+    let emocionActual = null;
 
     const caja = abrirCompleta(`
         <div class="guia">
@@ -335,7 +313,7 @@ export function abrirGuia(acc, nodoInicial = "inicio") {
     const $voz = caja.querySelector("#g-voz");
 
     function parar() {
-        if (hayVoz()) window.speechSynthesis.cancel();
+        callar();
         clearTimeout(esperaT);
         if (esperaRes) esperaRes();
     }
@@ -362,7 +340,7 @@ export function abrirGuia(acc, nodoInicial = "inicio") {
 
     async function decir(lineas, opciones) {
         const mi = ++turno;
-        const habiaVoz = hayVoz() && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
+        const habiaVoz = hablando();
         parar();
         $ops.innerHTML = "";
         opcionesActuales = [];
@@ -379,10 +357,14 @@ export function abrirGuia(acc, nodoInicial = "inicio") {
 
     function ir(nombre) {
         const n = nodos()[nombre];
-        const def = typeof n === "function" ? n() : n;
+        let def = typeof n === "function" ? n() : n;
         if (nombre === "cierre" && !cierreDado) {
             cierreDado = true;
             cuidar("calma");
+        }
+        if (EMOCIONES.includes(nombre)) {
+            emocionActual = nombre;
+            def = conLoQueAyudo(nombre, def);
         }
         decir(def.dice, def.opciones);
     }
@@ -397,7 +379,8 @@ export function abrirGuia(acc, nodoInicial = "inicio") {
         }
         if (o.herr) {
             cerrarCompleta();
-            setTimeout(() => acc.herramienta(o.herr), 320);
+            // Se pasa la emoción: al terminar, la app pregunta si ayudó y Teo lo recuerda.
+            setTimeout(() => acc.herramienta(o.herr, emocionActual), 320);
             return;
         }
         ir(o.nodo);
@@ -406,7 +389,7 @@ export function abrirGuia(acc, nodoInicial = "inicio") {
     // Tocar a Teo o su globo salta a la siguiente frase.
     const saltarFrase = () => {
         saltar = true;
-        if (hayVoz()) window.speechSynthesis.cancel();
+        callar();
         clearTimeout(esperaT);
         if (esperaRes) esperaRes();
     };
@@ -423,6 +406,7 @@ export function abrirGuia(acc, nodoInicial = "inicio") {
             pintarVoz();
         });
         caja.querySelector("#g-cambiar").addEventListener("click", async () => {
+            const voces = listaVoces();
             if (!voces.length) {
                 aviso("Este dispositivo no tiene voces en español");
                 return;
@@ -435,7 +419,7 @@ export function abrirGuia(acc, nodoInicial = "inicio") {
             pintarVoz();
             aviso(`Voz: ${voces[i].name}`);
             saltarFrase();
-            window.speechSynthesis.cancel();
+            callar();
             await esperar(130);
             $av.classList.add("habla");
             await hablarFrase("Hola, así sueno ahora.");

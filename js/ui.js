@@ -74,14 +74,26 @@ export function abrirCompleta(html, { clase = "", alCerrar } = {}) {
 }
 
 export function cerrarCompleta() {
-    const capa = document.querySelector(".completa");
+    // :not(.cerrando): la que se está yendo sigue en la página 250 ms; no hay que tomarla de nuevo.
+    const capa = document.querySelector(".completa:not(.cerrando)");
     if (!capa) return;
     const fn = alCerrarCompleta;
     alCerrarCompleta = null;
     if (fn) fn(); // ej: detener temporizadores de un juego
+    const despues = trasCerrar;
+    trasCerrar = null;
+    capa.classList.add("cerrando");
     capa.classList.remove("abierta");
     document.body.classList.remove("sin-scroll");
     setTimeout(() => capa.remove(), 250);
+    if (despues) setTimeout(despues, 300);
+}
+
+// Algo que hacer cuando se cierre la pantalla completa que está abierta ahora
+// (ej: preguntar si la herramienta ayudó). Se usa una sola vez.
+let trasCerrar = null;
+export function despuesDeCerrar(fn) {
+    trasCerrar = fn;
 }
 
 registrarAcciones({
