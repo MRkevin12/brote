@@ -15,7 +15,8 @@ import {
 } from "./ui.js";
 import * as sonido from "./sonido.js";
 import { registrarServiceWorker, textoVersion } from "./actualizacion.js";
-import { abrirAhora } from "./sos.js";
+import { abrirAhora, abrirHerramienta, menuHerramientas } from "./sos.js";
+import { respiracion } from "./herramientas.js";
 
 const TABS = [
     { id: "hoy", nombre: "Hoy", icono: "🌱" },
@@ -233,67 +234,22 @@ function checkin() {
 function vistaCalma() {
     return `
     <header class="cab"><h1>Calma</h1>
-        <p class="suave">Dos ejercicios cortos. Puedes hacerlos cuantas veces quieras.</p></header>
-    <button class="tarjeta opcion" data-accion="respirar">
-        <h3>Respiración 4-4-6</h3>
-        <p class="suave">Sigue el círculo: inhala, sostén y exhala despacio. Cuatro ciclos.</p>
-    </button>
-    <button class="tarjeta opcion" data-accion="cinco">
-        <h3>Técnica 5-4-3-2-1</h3>
-        <p class="suave">Para cuando la mente va muy rápido. Nombra lo que notas a tu alrededor.</p>
-    </button>`;
+        <p class="suave">Herramientas para soltar estrés. Úsalas cuantas veces quieras; cada una le da agua a tu planta.</p></header>
+    <section class="calma-menu">${menuHerramientas()}</section>`;
 }
 
 function respirar() {
-    const FASES = [
-        { texto: "Inhala despacio", seg: 4, escala: 1 },
-        { texto: "Sostén el aire", seg: 4, escala: 1 },
-        { texto: "Exhala suave", seg: 6, escala: 0.55 },
-    ];
-    let fase = 0;
-    let ciclo = 0;
-    let timer = null;
-
-    const caja = abrirCompleta(`
-        <div class="respira">
-            <div class="respira-circulo"></div>
-            <p class="respira-texto"></p>
-            <p class="suave respira-ciclo"></p>
-        </div>`, {
-        clase: "modo-calma",
-        alCerrar: () => { clearTimeout(timer); render(); },
+    respiracion({
+        titulo: "Respiración 4-4-6",
+        ayuda: "Sigue el círculo: inhala, sostén y exhala despacio.",
+        fases: [
+            { texto: "Inhala despacio", seg: 4, escala: 1, sonido: "sube" },
+            { texto: "Sostén el aire", seg: 4, escala: 1 },
+            { texto: "Exhala suave", seg: 6, escala: 0.55, sonido: "baja" },
+        ],
+        ciclos: 4,
+        alCerrar: render,
     });
-    const $circ = caja.querySelector(".respira-circulo");
-    const $txt = caja.querySelector(".respira-texto");
-    const $ciclo = caja.querySelector(".respira-ciclo");
-
-    const paso = () => {
-        if (ciclo >= 4) {
-            $txt.textContent = "Muy bien. Así se cuida una mente 🌿";
-            $ciclo.textContent = "";
-            $circ.style.transitionDuration = "2s";
-            $circ.style.transform = "scale(0.8)";
-            cuidar("calma");
-            sonido.campana();
-            return;
-        }
-        const f = FASES[fase];
-        $txt.textContent = f.texto;
-        $ciclo.textContent = `Ciclo ${ciclo + 1} de 4`;
-        $circ.style.transitionDuration = f.seg + "s";
-        $circ.style.transform = `scale(${f.escala})`;
-        if (fase === 0) sonido.respiro(true);
-        if (fase === 2) sonido.respiro(false);
-        timer = setTimeout(() => {
-            fase++;
-            if (fase === FASES.length) {
-                fase = 0;
-                ciclo++;
-            }
-            paso();
-        }, f.seg * 1000);
-    };
-    paso();
 }
 
 function cinco() {
@@ -471,7 +427,11 @@ function vistaAjustes() {
 // ---------- Acciones de los botones ----------
 registrarAcciones({
     ir: (el) => ir(el.dataset.id),
-    ahora: () => abrirAhora({ respirar, cinco, kit: () => ir("kit"), refrescar: render }),
+    ahora: () => abrirAhora(),
+    herr: (el) => {
+        cerrarHoja();
+        abrirHerramienta(el.dataset.id, { respirar, cinco, kit: () => ir("kit"), refrescar: render });
+    },
     empezar: () => {
         const nombre = document.getElementById("bie-nombre").value.trim();
         const d = datos();

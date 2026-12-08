@@ -12,8 +12,9 @@
 // (Así este archivo no necesita importar app.js, que lo importa a él.)
 
 import { cuidar } from "./datos.js";
-import { abrirHoja, cerrarHoja, abrirCompleta, cerrarCompleta, aviso } from "./ui.js";
+import { abrirHoja, abrirCompleta, cerrarCompleta, aviso } from "./ui.js";
 import * as sonido from "./sonido.js";
+import { romper, plastico, luz, tensa, mariposa, sonidos, suspiro } from "./herramientas.js";
 
 const TAREAS = [
     "Cuenta hacia atrás de 7 en 7, empezando en 100.",
@@ -30,43 +31,68 @@ const TAREAS = [
     "Cuenta cuántas cosas rojas ves desde donde estás.",
 ];
 
-// ---------- Menú ----------
-export function abrirAhora(acc) {
-    const caja = abrirHoja(`
+// ---------- Catálogo de herramientas ----------
+// Agrupadas por lo que estás sintiendo, para elegir rápido sin pensar mucho.
+const GRUPOS = [
+    {
+        titulo: "Si un pensamiento no se va", color: "mente", items: [
+            ["soltar", "🍃", "Soltar un pensamiento", "Míralo irse flotando"],
+            ["romper", "💥", "Rompe la preocupación", "Escríbela y hazla pedazos"],
+            ["tareas", "🧩", "Otra tarea a tu mente", "Retos que cortan el ciclo"],
+        ],
+    },
+    {
+        titulo: "Si necesitas descargar tensión", color: "tension", items: [
+            ["plastico", "🫧", "Plástico de burbujas", "Revienta todas las que quieras"],
+            ["luz", "✨", "Dibuja con luz", "Garabatea; todo se desvanece"],
+            ["burbujas", "🎈", "Burbujas que suben", "30 s de atención en otra cosa"],
+            ["tensa", "💪", "Tensa y suelta", "Afloja el cuerpo por partes"],
+        ],
+    },
+    {
+        titulo: "Si el cuerpo está acelerado", color: "cuerpo", items: [
+            ["suspiro", "😮‍💨", "Suspiro doble", "Lo más rápido para bajar"],
+            ["respirar", "🌬️", "Respirar 4-4-6", "Sigue el círculo"],
+            ["mariposa", "🦋", "Abrazo de mariposa", "Golpecitos que calman"],
+            ["cinco", "👀", "5-4-3-2-1", "Vuelve al presente"],
+            ["sonidos", "🌧️", "Sonidos de calma", "Lluvia, mar o ruido suave"],
+        ],
+    },
+];
+
+// Las tarjetas de herramientas (se usan en «Ahora» y en la pestaña Calma).
+export function menuHerramientas() {
+    return GRUPOS.map((g) => `
+        <h3 class="grupo-tit">${g.titulo}</h3>
+        <div class="herr-grid">
+            ${g.items.map(([id, ico, nombre, desc]) => `
+                <button class="herr herr-${g.color}" data-accion="herr" data-id="${id}">
+                    <span class="herr-ico">${ico}</span>
+                    <b>${nombre}</b>
+                    <small>${desc}</small>
+                </button>`).join("")}
+        </div>`).join("");
+}
+
+export function abrirHerramienta(id, acc) {
+    const mapa = {
+        soltar, burbujas, tareas,
+        romper, plastico, luz, tensa, mariposa, sonidos, suspiro,
+        respirar: () => acc.respirar(),
+        cinco: () => acc.cinco(),
+        kit: () => acc.kit(),
+    };
+    if (mapa[id]) mapa[id](acc);
+}
+
+// ---------- Menú «Ahora» ----------
+export function abrirAhora() {
+    abrirHoja(`
         <h2>Estoy aquí contigo</h2>
         <p class="suave">Lo que sientes va a pasar. No tienes que resolver nada ahora: elige lo que se sienta mejor.</p>
-
-        <button class="tarjeta opcion" data-ahora="soltar">
-            <h3>🍃 Soltar un pensamiento</h3>
-            <p class="suave">Escríbelo y míralo irse flotando. No se guarda.</p>
-        </button>
-        <button class="tarjeta opcion" data-ahora="burbujas">
-            <h3>🫧 Revienta burbujas</h3>
-            <p class="suave">30 segundos para llevar la mente a otra cosa.</p>
-        </button>
-        <button class="tarjeta opcion" data-ahora="tareas">
-            <h3>🧩 Dale otra tarea a tu mente</h3>
-            <p class="suave">Retos pequeños que cortan los pensamientos que dan vueltas.</p>
-        </button>
-        <div class="fila-botones">
-            <button class="btn suave-btn" data-ahora="respirar">🌬️ Respirar</button>
-            <button class="btn suave-btn" data-ahora="cinco">👀 5-4-3-2-1</button>
-        </div>
-        <button class="btn suave-btn grande" data-ahora="kit">🆘 Es muy fuerte: ir al kit de crisis</button>
+        ${menuHerramientas()}
+        <button class="btn suave-btn grande kit-btn" data-accion="herr" data-id="kit">🆘 Es muy fuerte: ir al kit de crisis</button>
     `);
-
-    caja.addEventListener("click", (e) => {
-        const b = e.target.closest("[data-ahora]");
-        if (!b) return;
-        const que = b.dataset.ahora;
-        cerrarHoja();
-        if (que === "soltar") soltar(acc);
-        if (que === "burbujas") burbujas(acc);
-        if (que === "tareas") tareas(acc);
-        if (que === "respirar") acc.respirar();
-        if (que === "cinco") acc.cinco();
-        if (que === "kit") acc.kit();
-    });
 }
 
 // ---------- Soltar un pensamiento ----------

@@ -73,70 +73,123 @@ export function mensaje() {
 // ---------- Dibujo (SVG) ----------
 // La planta se dibuja con formas simples. Mientras más etapa, más alta,
 // más hojas y, al final, flores. El "humor" la inclina y le baja el color.
+// Los degradados (<defs>) le dan volumen; el halo, las estrellas y las
+// luciérnagas son la "escena" nocturna, como el resto de la app.
 
 const COLORES = {
-    contenta: { hoja: "#5fa86b", hojaOscura: "#4a8f57", tallo: "#4f9a5c" },
-    sed: { hoja: "#8fb06a", hojaOscura: "#7a9a58", tallo: "#7fa15e" },
-    dormida: { hoja: "#93a88a", hojaOscura: "#7f9476", tallo: "#869b7e" },
+    contenta: { claro: "#86e0a0", hoja: "#4fbf78", oscura: "#2f8f5b", tallo: "#3fa868", aura: "#34d399" },
+    sed: { claro: "#c9df8f", hoja: "#9cbf5f", oscura: "#6f8f3f", tallo: "#88a856", aura: "#fbbf24" },
+    dormida: { claro: "#b3c4b8", hoja: "#8ea597", oscura: "#5f7468", tallo: "#7b9184", aura: "#8b5cf6" },
 };
 
-// Una hoja apuntando a la derecha, desde (0,0).
-const HOJA = "M0 0 C 8 -11, 26 -11, 34 0 C 26 9, 8 9, 0 0 Z";
+// Una hoja apuntando a la derecha, desde (0,0), con la punta un poco hacia arriba.
+const HOJA = "M0 0 C 6 -13, 24 -16, 38 -3 C 27 8, 9 10, 0 0 Z";
 
-function hoja(x, y, angulo, escala, lado, color, vena) {
+// Cada dibujo usa ids propios para sus degradados, por si hay dos en pantalla.
+let dibujo = 0;
+
+function hoja(x, y, angulo, escala, lado, relleno, vena) {
     // lado = 1 (derecha) o -1 (izquierda)
     return `<g transform="translate(${x} ${y}) scale(${lado} 1) rotate(${angulo}) scale(${escala})">
-        <path d="${HOJA}" fill="${color}"/>
-        <path d="M2 0 L 28 0" stroke="${vena}" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+        <path d="${HOJA}" fill="${relleno}"/>
+        <path d="M3 -0.5 Q 18 -4 33 -3" stroke="${vena}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".7"/>
+        <path d="M8 -6 Q 16 -10 24 -9" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".25"/>
     </g>`;
 }
 
-function flor(x, y, r, color = "#f2a7b5") {
+function flor(x, y, r, color, id) {
     let petalos = "";
-    for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-        petalos += `<circle cx="${(x + Math.cos(a) * r).toFixed(1)}" cy="${(y + Math.sin(a) * r).toFixed(1)}" r="${r * 0.85}" fill="${color}"/>`;
+    for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+        const px = (x + Math.cos(a) * r).toFixed(1);
+        const py = (y + Math.sin(a) * r).toFixed(1);
+        petalos += `<ellipse cx="${px}" cy="${py}" rx="${(r * 0.62).toFixed(1)}" ry="${(r * 0.9).toFixed(1)}"
+            transform="rotate(${(a * 180) / Math.PI + 90} ${px} ${py})" fill="${color}"/>`;
     }
-    return `<g class="flor">${petalos}<circle cx="${x}" cy="${y}" r="${r * 0.7}" fill="#f7d774"/></g>`;
+    const gid = `brillo-${id}-${color.slice(1)}`;
+    return `<g class="flor">
+        <radialGradient id="${gid}"><stop offset="0" stop-color="${color}" stop-opacity=".9"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
+        <circle cx="${x}" cy="${y}" r="${r * 2.2}" fill="url(#${gid})" opacity=".55"/>
+        ${petalos}
+        <circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="#fbbf24"/>
+        <circle cx="${x - r * 0.15}" cy="${y - r * 0.18}" r="${r * 0.2}" fill="#fff6c7"/>
+    </g>`;
 }
 
 function cara(h) {
     // La cara va en la maceta.
+    const tinta = "#4a2a1f";
     if (h === "dormida") {
-        return `<path d="M80 204 q5 4 10 0 M110 204 q5 4 10 0" stroke="#5b4033" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-            <ellipse cx="100" cy="216" rx="3" ry="2" fill="#5b4033"/>
-            <text x="150" y="150" class="zzz" font-size="16" fill="#8a7fb3">z</text>
-            <text x="160" y="134" class="zzz z2" font-size="12" fill="#8a7fb3">z</text>`;
+        return `<path d="M80 205 q5 4 10 0 M110 205 q5 4 10 0" stroke="${tinta}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="100" cy="216" rx="3" ry="2" fill="${tinta}"/>
+            <text x="150" y="150" class="zzz" font-size="16" fill="#c4b5fd">z</text>
+            <text x="160" y="134" class="zzz z2" font-size="12" fill="#c4b5fd">z</text>`;
     }
     if (h === "sed") {
-        return `<circle cx="85" cy="204" r="3.2" fill="#5b4033"/><circle cx="115" cy="204" r="3.2" fill="#5b4033"/>
-            <path d="M94 217 q6 -3 12 0" stroke="#5b4033" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-            <path d="M126 196 q3 5 0 8 q-3 -3 0 -8z" fill="#7cc6e8"/>`;
+        return `<circle cx="85" cy="205" r="3.4" fill="${tinta}"/><circle cx="115" cy="205" r="3.4" fill="${tinta}"/>
+            <circle cx="86" cy="204" r="1" fill="#fff"/><circle cx="116" cy="204" r="1" fill="#fff"/>
+            <path d="M94 218 q6 -3 12 0" stroke="${tinta}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M127 196 q3.5 5.5 0 9 q-3.5 -3.5 0 -9z" fill="#7dd3fc"/>`;
     }
-    return `<path d="M80 205 q5 -6 10 0 M110 205 q5 -6 10 0" stroke="#5b4033" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        <path d="M93 213 q7 7 14 0" stroke="#5b4033" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        <ellipse cx="76" cy="213" rx="5" ry="3" fill="#f0a3a3" opacity=".6"/>
-        <ellipse cx="124" cy="213" rx="5" ry="3" fill="#f0a3a3" opacity=".6"/>`;
+    return `<path d="M80 206 q5 -6 10 0 M110 206 q5 -6 10 0" stroke="${tinta}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M93 213 q7 7 14 0" stroke="${tinta}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="76" cy="214" rx="5.5" ry="3" fill="#fb7185" opacity=".5"/>
+        <ellipse cx="124" cy="214" rx="5.5" ry="3" fill="#fb7185" opacity=".5"/>`;
+}
+
+// Estrellas fijas de fondo y luciérnagas (estas solo si la planta está contenta).
+function escena(n, h) {
+    const estrellas = [[22, 40, 1.4], [176, 30, 1.1], [160, 88, 1.6], [34, 110, 1], [186, 140, 1.2], [14, 170, 1.1], [60, 18, 0.9]]
+        .map(([x, y, r], i) => `<circle class="titila" style="animation-delay:${(i * 0.7).toFixed(1)}s" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`)
+        .join("");
+    let luces = "";
+    if (h === "contenta" && n >= 2) {
+        const cuantas = Math.min(2 + Math.floor(n / 2), 6);
+        const sitios = [[58, 120], [146, 96], [70, 64], [134, 140], [44, 84], [158, 60]];
+        for (let i = 0; i < cuantas; i++) {
+            const [x, y] = sitios[i];
+            luces += `<circle class="luciernaga" style="animation-delay:${(i * 0.9).toFixed(1)}s" cx="${x}" cy="${y}" r="2.2" fill="#fde68a"/>`;
+        }
+    }
+    return estrellas + luces;
 }
 
 export function dibujarPlanta(n = etapa(), h = humor()) {
+    const id = ++dibujo;
     const c = COLORES[h];
     const inclinacion = h === "contenta" ? 0 : h === "sed" ? 7 : 12;
     const caidaHojas = h === "contenta" ? 0 : h === "sed" ? 22 : 38;
     const base = 176; // donde empieza el tallo (la tierra)
 
+    const defs = `<defs>
+        <radialGradient id="aura-${id}"><stop offset="0" stop-color="${c.aura}" stop-opacity=".38"/><stop offset="1" stop-color="${c.aura}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="hojaA-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.claro}"/><stop offset="1" stop-color="${c.hoja}"/></linearGradient>
+        <linearGradient id="hojaB-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.hoja}"/><stop offset="1" stop-color="${c.oscura}"/></linearGradient>
+        <linearGradient id="maceta-${id}" x1="0" x2="1"><stop offset="0" stop-color="#b4553a"/><stop offset=".35" stop-color="#e98a62"/><stop offset=".6" stop-color="#d9714c"/><stop offset="1" stop-color="#9c4430"/></linearGradient>
+        <linearGradient id="borde-${id}" x1="0" x2="1"><stop offset="0" stop-color="#c8664a"/><stop offset=".35" stop-color="#f5a37f"/><stop offset="1" stop-color="#b4553a"/></linearGradient>
+        <radialGradient id="semilla-${id}" cx=".35" cy=".35"><stop offset="0" stop-color="#d4a373"/><stop offset="1" stop-color="#7c5236"/></radialGradient>
+    </defs>`;
+
     let planta = "";
     if (n === 0) {
-        // Semilla asomando en la tierra.
-        planta = `<ellipse cx="100" cy="${base - 2}" rx="9" ry="6" fill="#9a7452"/>
-            <path d="M100 ${base - 7} q2 -7 7 -8" stroke="${c.tallo}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+        // Semilla asomando en la tierra, con un brotecito.
+        planta = `<ellipse cx="100" cy="${base - 3}" rx="10" ry="7" fill="url(#semilla-${id})"/>
+            <path d="M100 ${base - 9} q1 -9 8 -11" stroke="${c.tallo}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            ${hoja(107, base - 20, -30, 0.32, 1, `url(#hojaA-${id})`, c.oscura)}`;
     } else {
         const alturas = [0, 26, 44, 62, 78, 92, 104, 116, 128];
         const alto = alturas[n];
         const tope = base - alto;
-        // Tallo con una curva suave.
-        planta += `<path d="M100 ${base} C 96 ${base - alto * 0.4}, 104 ${base - alto * 0.7}, 100 ${tope}"
-            stroke="${c.tallo}" stroke-width="${3 + n * 0.45}" fill="none" stroke-linecap="round"/>`;
+        const grosor = 3 + n * 0.45;
+        const curva = `M100 ${base} C 96 ${base - alto * 0.4}, 104 ${base - alto * 0.7}, 100 ${tope}`;
+        // Tallo: una línea oscura y encima una más clara y fina (da volumen).
+        planta += `<path d="${curva}" stroke="${c.oscura}" stroke-width="${grosor + 1.5}" fill="none" stroke-linecap="round"/>
+            <path d="${curva}" stroke="${c.tallo}" stroke-width="${grosor}" fill="none" stroke-linecap="round"/>
+            <path d="${curva}" stroke="${c.claro}" stroke-width="${Math.max(1, grosor * 0.3)}" fill="none" stroke-linecap="round" opacity=".5" transform="translate(-1 0)"/>`;
+
+        // Ramitas de las flores de los lados (van antes que las hojas, quedan detrás).
+        if (n >= 7) planta += `<path d="M100 ${base - alto * 0.6} q -18 -8 -26 -26" stroke="${c.tallo}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+        if (n >= 8) planta += `<path d="M100 ${base - alto * 0.45} q 20 -6 28 -24" stroke="${c.tallo}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 
         // Hojas en pares alternados.
         const cantidad = [0, 2, 2, 4, 4, 6, 6, 8, 8][n];
@@ -146,34 +199,36 @@ export function dibujarPlanta(n = etapa(), h = humor()) {
             const y = base - alto * t;
             const lado = i % 2 === 0 ? 1 : -1;
             const ang = -28 + caidaHojas + (cantidad === 2 ? -10 : 0);
-            const col = i % 4 < 2 ? c.hoja : c.hojaOscura;
-            planta += hoja(100, y, ang, escala * (1 - t * 0.25), lado, col, c.hojaOscura);
+            const relleno = i % 4 < 2 ? `url(#hojaA-${id})` : `url(#hojaB-${id})`;
+            planta += hoja(100, y, ang, escala * (1 - t * 0.25), lado, relleno, c.oscura);
         }
 
         // Botón y flores.
         if (n === 5) {
-            planta += `<ellipse cx="100" cy="${tope - 6}" rx="7" ry="10" fill="#e98fa3"/>
-                <path d="M93 ${tope} q7 -6 14 0" fill="${c.hoja}"/>`;
+            planta += `<ellipse cx="100" cy="${tope - 7}" rx="7" ry="10" fill="#f472b6"/>
+                <ellipse cx="98" cy="${tope - 10}" rx="2.2" ry="4" fill="#fff" opacity=".35"/>
+                <path d="M92 ${tope} q8 -8 16 0" fill="${c.hoja}"/>`;
         }
-        if (n >= 6) planta += flor(100, tope - 6, 8 + (n - 6) * 1.5);
-        if (n >= 7) {
-            planta += `<path d="M100 ${base - alto * 0.6} q -18 -8 -26 -26" stroke="${c.tallo}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-            planta += flor(74, base - alto * 0.6 - 28, 6, "#c9b6f2");
-        }
-        if (n >= 8) {
-            planta += `<path d="M100 ${base - alto * 0.45} q 20 -6 28 -24" stroke="${c.tallo}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-            planta += flor(128, base - alto * 0.45 - 26, 6, "#9fd3f0");
-        }
+        if (n >= 6) planta += flor(100, tope - 6, 8 + (n - 6) * 1.5, "#f9a8d4", id);
+        if (n >= 7) planta += flor(74, base - alto * 0.6 - 28, 6, "#c4b5fd", id);
+        if (n >= 8) planta += flor(128, base - alto * 0.45 - 26, 6, "#7dd3fc", id);
     }
 
     return `<svg viewBox="0 0 200 240" class="planta-svg" role="img" aria-label="Tu planta, etapa ${nombreEtapa(n)}">
-        <ellipse cx="100" cy="234" rx="58" ry="6" fill="#000" opacity=".08"/>
+        ${defs}
+        <circle cx="100" cy="${n === 0 ? 160 : 176 - [0, 26, 44, 62, 78, 92, 104, 116, 128][n] * 0.55}" r="${70 + n * 4}" fill="url(#aura-${id})" class="aura"/>
+        ${escena(n, h)}
+        <ellipse cx="100" cy="235" rx="60" ry="6" fill="#000" opacity=".35"/>
         <g transform="rotate(${inclinacion} 100 ${base})">
             <g class="mecer">${planta}</g>
         </g>
-        <path d="M62 182 L138 182 L130 232 Q100 238 70 232 Z" fill="#e0916b"/>
-        <rect x="54" y="170" width="92" height="16" rx="7" fill="#eaa37f"/>
-        <ellipse cx="100" cy="172" rx="40" ry="4" fill="#7a5a43"/>
+        <path d="M62 182 L138 182 L130 230 Q100 237 70 230 Z" fill="url(#maceta-${id})"/>
+        <path d="M66 190 L134 190" stroke="#7a2e1f" stroke-width="2" opacity=".35"/>
+        <path d="M80 222 L84 186" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".12"/>
+        <rect x="54" y="169" width="92" height="17" rx="5" fill="url(#borde-${id})"/>
+        <rect x="58" y="171" width="84" height="3" rx="1.5" fill="#fff" opacity=".22"/>
+        <ellipse cx="100" cy="172" rx="40" ry="4" fill="#3b2418"/>
+        <circle cx="86" cy="171.5" r="1" fill="#6b4630"/><circle cx="112" cy="172" r="1.2" fill="#6b4630"/>
         ${cara(h)}
     </svg>`;
 }
