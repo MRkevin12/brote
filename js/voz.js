@@ -18,6 +18,11 @@ if (hayVoz()) {
 }
 
 export const listaVoces = () => voces;
+
+// Vuelve a leer las voces del teléfono (algunos teléfonos las cargan tarde o tras instalar una nueva).
+export function recargarVoces() {
+    if (hayVoz()) cargarVoces();
+}
 export const vozActiva = () => hayVoz() && datos().guiaHabla !== false;
 
 // Nombres de voces masculinas en español latino que traen los teléfonos y computadoras

@@ -18,6 +18,7 @@ import { registrarServiceWorker, textoVersion } from "./actualizacion.js";
 import { abrirAhora, abrirHerramienta, menuHerramientas } from "./sos.js";
 import { respiracion } from "./herramientas.js";
 import { abrirGuia, dibujarTeo, mensajeDelDia } from "./guia.js";
+import { listaVoces, recargarVoces, leer } from "./voz.js";
 import { vistaPatrones, abrirResumen } from "./patrones.js";
 import { vistaDiario, diarioNuevo, diarioBorrar } from "./diario.js";
 import {
@@ -491,6 +492,21 @@ function vistaAjustes() {
     </section>
 
     <section class="tarjeta">
+        <h3>Voz de Teo y de las lecciones</h3>
+        ${listaVoces().length
+            ? `<label>Voces en español que tiene tu teléfono
+                <select id="ajs-voz">
+                    <option value="" ${!d.guiaVozNombre ? "selected" : ""}>Automática (prefiere masculina de México)</option>
+                    ${listaVoces().map((v) => `<option value="${esc(v.name)}" ${d.guiaVozNombre === v.name ? "selected" : ""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}
+                </select>
+            </label>
+            <button class="btn suave-btn" data-accion="voz-probar">🔊 Usar y probar</button>
+            <p class="suave pequeno">Solo aparecen las voces que ya están en tu teléfono. Brote no descarga nada.</p>`
+            : `<p class="suave">Tu navegador todavía no muestra voces en español. En algunos teléfonos hay que descargarlas en los ajustes de voz del sistema y luego tocar «Buscar voces».</p>`}
+        <button class="btn suave-btn" data-accion="voz-buscar">Buscar voces</button>
+    </section>
+
+    <section class="tarjeta">
         <h3>Copia de seguridad</h3>
         <p class="suave">Tus datos solo están en este teléfono. Descarga una copia de vez en cuando.</p>
         <button class="btn suave-btn" data-accion="exportar">Descargar copia</button>
@@ -617,6 +633,19 @@ registrarAcciones({
         datos().kit[el.dataset.campo].splice(Number(el.dataset.i), 1);
         guardar();
         render();
+    },
+    "voz-probar": () => {
+        const elegida = document.getElementById("ajs-voz")?.value || "";
+        const d = datos();
+        if (elegida) d.guiaVozNombre = elegida;
+        else delete d.guiaVozNombre;
+        guardar();
+        leer("Hola, así sueno. Aquí estoy para acompañarte un rato.");
+    },
+    "voz-buscar": () => {
+        recargarVoces();
+        render();
+        aviso(listaVoces().length ? `Encontré ${listaVoces().length} voces en español` : "Todavía no hay voces en español en este teléfono");
     },
     "guardar-ajustes": () => {
         const d = datos();
