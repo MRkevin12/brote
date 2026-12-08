@@ -5,4 +5,4 @@
 // Así la app que ya estaba abierta nota que hay una versión más nueva guardada
 // y muestra el aviso «Actualizar».
 
-export const VERSION_APP = 1;
+export const VERSION_APP = 2;
